@@ -6,6 +6,12 @@ interface SendMailOptions {
   html: string;
 }
 
+interface OrderEmailItem {
+  name: string;
+  quantity: number;
+  price: number;
+}
+
 // Create a transporter using SMTP
 // By default, you can use Gmail for testing if you have an App Password.
 // Or you can configure SendGrid, AWS SES, Resend SMTP, etc.
@@ -48,7 +54,7 @@ export const sendMail = async ({ to, subject, html }: SendMailOptions) => {
   }
 };
 
-export const generateOrderConfirmationEmail = (orderId: string, customerName: string, items: any[], totalAmount: number) => {
+export const generateOrderConfirmationEmail = (orderId: string, customerName: string, items: OrderEmailItem[], totalAmount: number) => {
   const itemsHtml = items.map(item => `
     <tr>
       <td style="padding: 10px; border-bottom: 1px solid #333;">${item.name}</td>
