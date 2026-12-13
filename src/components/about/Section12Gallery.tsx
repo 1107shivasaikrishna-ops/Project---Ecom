@@ -15,6 +15,7 @@ import {
   Gamepad2,
   ArrowUpRight,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 interface GalleryCard {
   id: number;
@@ -23,7 +24,7 @@ interface GalleryCard {
   title: string;
   category: string;
   description: string;
-  icon: any;
+  icon: LucideIcon;
 }
 
 const galleryCards: GalleryCard[] = [

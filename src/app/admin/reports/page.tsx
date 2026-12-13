@@ -16,7 +16,14 @@ import { createClient } from "@/lib/supabase/client";
 
 const getNumericVal = (val: string | number | undefined | null) => parseFloat(String(val).replace(/[^\d.]/g, "")) || 0;
 
-const REPORTS_LIST = [
+interface ReportItem {
+  id: string;
+  name: string;
+  type: string;
+  status: string;
+}
+
+const REPORTS_LIST: ReportItem[] = [
   { id: "REP-001", name: "Monthly Revenue Summary", type: "Financial", status: "Generated" },
   { id: "REP-003", name: "Low Stock Inventory Alert", type: "Inventory", status: "Generated" },
   { id: "REP-005", name: "Top Selling Components", type: "Products", status: "Generated" },
@@ -29,7 +36,7 @@ export default function ReportsPage() {
   
   const today = new Date().toISOString().split('T')[0];
 
-  const handleDownload = async (report: any) => {
+  const handleDownload = async (report: ReportItem) => {
     setLoading(true);
     try {
       const doc = new jsPDF();
@@ -67,7 +74,7 @@ export default function ReportsPage() {
           headStyles: { fillColor: [10, 132, 255] }
         });
 
-        const finalY = (doc as any).lastAutoTable.finalY || 45;
+        const finalY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY || 45;
         doc.setFontSize(14);
         doc.setTextColor(0);
         doc.text(`Total Monthly Revenue: Rs. ${totalRevenue.toLocaleString('en-IN')}`, 14, finalY + 15);

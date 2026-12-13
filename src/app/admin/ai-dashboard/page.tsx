@@ -19,16 +19,28 @@ import {
   RefreshCw,
 } from "lucide-react";
 
+type TabId = "overview" | "conversations" | "training" | "prompts" | "analytics" | "logs";
+
+interface Conversation {
+  id: string;
+  customer: string;
+  topic: string;
+  sentiment: number;
+  status: string;
+  assignedAgent: string;
+  lastMsg: string;
+  tokensUsed: number;
+  cost: string;
+}
+
 export default function AdminAIDashboard() {
-  const [activeTab, setActiveTab] = useState<
-    "overview" | "conversations" | "training" | "prompts" | "analytics" | "logs"
-  >("overview");
+  const [activeTab, setActiveTab] = useState<TabId>("overview");
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedChat, setSelectedChat] = useState<any>(null);
+  const [selectedChat, setSelectedChat] = useState<Conversation | null>(null);
 
   // Mock Active Admin Conversations Data
-  const conversations = [
+  const conversations: Conversation[] = [
     {
       id: "CHAT-9821",
       customer: "Ramesh V. (Nizamabad)",
@@ -103,7 +115,7 @@ export default function AdminAIDashboard() {
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as TabId)}
               className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
                 isActive
                   ? "bg-sky-500 text-slate-950 font-bold shadow-lg"
