@@ -9,7 +9,7 @@ export interface AuditLogEvent {
   resource: string;
   ipAddress?: string;
   status: "SUCCESS" | "DENIED" | "ERROR";
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 // -------------------------------------------------------------------

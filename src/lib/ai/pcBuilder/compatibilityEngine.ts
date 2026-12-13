@@ -22,13 +22,24 @@ export interface CompatibilityResult {
   warnings: string[];
   scores: {
     gaming: number;
-    productivity: number;
-    contentCreation: number;
+    prod: number;
+    creation: number;
   };
 }
 
+interface HardwareSpec {
+  name: string;
+  price: number;
+  socket?: string;
+  ramType?: string;
+  wattage?: number;
+  tdpWattage?: number;
+  capacityWattage?: number;
+  perf?: CompatibilityResult["scores"];
+}
+
 // Database / Hardware Specs Catalog Matrix
-const HARDWARE_SPECS_DB: Record<string, any> = {
+const HARDWARE_SPECS_DB: Record<string, HardwareSpec> = {
   // CPUs
   "cpu-intel-i7-14700k": {
     name: "Intel Core i7-14700K",

@@ -15,8 +15,9 @@ export async function GET(
         "Content-Disposition": `attachment; filename="invoice_${id.substring(0, 8)}.pdf"`,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Invoice Download API Error:", error);
-    return NextResponse.json({ error: error.message || "Failed to generate invoice" }, { status: 500 });
+    const message = error instanceof Error ? error.message : "";
+    return NextResponse.json({ error: message || "Failed to generate invoice" }, { status: 500 });
   }
 }

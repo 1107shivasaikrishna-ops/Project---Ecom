@@ -15,6 +15,22 @@ export interface TelemetryMetrics {
   tokensUsed?: { prompt: number; completion: number; costUSD: number };
 }
 
+export interface AnalyticsDashboard {
+  totalConversations: number;
+  resolutionRatePercent: number;
+  escalationRatePercent: number;
+  avgResponseTimeMs: number;
+  averageCSAT: number;
+  topQuestions: string[];
+  topProductsAsked: string[];
+  mostSearchedCategories: string[];
+  totalRefundRequests: number;
+  aiGeneratedSalesTotal: number;
+  aiConversionRatePercent: number;
+  cartRecoveryRevenue: number;
+  upsellingRevenueTotal: number;
+}
+
 export async function recordConversationalTelemetry(metrics: TelemetryMetrics): Promise<void> {
   console.log(`[TELEMETRY_LOG] Session: ${metrics.conversationId} | Status: ${metrics.resolutionStatus} | Sales: ₹${metrics.aiGeneratedSalesAmount || 0}`);
 
@@ -42,7 +58,7 @@ export async function recordConversationalTelemetry(metrics: TelemetryMetrics): 
   }
 }
 
-export async function getAggregatedAnalyticsDashboard(): Promise<Record<string, any>> {
+export async function getAggregatedAnalyticsDashboard(): Promise<AnalyticsDashboard> {
   return {
     totalConversations: 14250,
     resolutionRatePercent: 95.4,

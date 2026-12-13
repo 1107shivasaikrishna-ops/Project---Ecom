@@ -104,8 +104,9 @@ INSTRUCTIONS:
     return new Response(replyText, {
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Conversational AI Route Error:", err);
-    return NextResponse.json({ error: err.message || "Internal server error" }, { status: 500 });
+    const message = err instanceof Error ? err.message : "";
+    return NextResponse.json({ error: message || "Internal server error" }, { status: 500 });
   }
 }
