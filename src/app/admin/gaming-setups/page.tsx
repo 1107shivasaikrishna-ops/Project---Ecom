@@ -5,25 +5,34 @@ import { Plus, Search, MoreHorizontal, Edit, Trash2, X, Monitor } from "lucide-r
 import { motion, AnimatePresence } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
 
+interface GamingSetup {
+  id: string;
+  name: string;
+  description?: string | null;
+  category: string;
+  price: number;
+  stock: number;
+}
+
 export default function AdminGamingSetupsPage() {
-  const [setups, setSetups] = useState<any[]>([]);
+  const [setups, setSetups] = useState<GamingSetup[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingSetup, setEditingSetup] = useState<any | null>(null);
+  const [editingSetup, setEditingSetup] = useState<GamingSetup | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Form State
-  const [formData, setFormData] = useState<any>({});
+  const [formData, setFormData] = useState<Partial<GamingSetup>>({});
   const supabase = createClient();
 
-  const fetchSetups = async () => {
-    setIsLoading(true);
-    const { data, error } = await supabase
+  const loadSetups = () =>
+    supabase
       .from("products")
       .select("*")
       .ilike("category", "%Gaming%")
       .order("created_at", { ascending: false });
 
+  const applySetups = ({ data, error }: { data: GamingSetup[] | null; error: unknown }) => {
     if (error) {
       console.error("Error fetching gaming setups:", error);
     } else {
@@ -32,8 +41,13 @@ export default function AdminGamingSetupsPage() {
     setIsLoading(false);
   };
 
+  const fetchSetups = async () => {
+    setIsLoading(true);
+    applySetups(await loadSetups());
+  };
+
   useEffect(() => {
-    fetchSetups();
+    loadSetups().then(applySetups);
   }, []);
 
   const filteredSetups = setups.filter(s => 
@@ -41,7 +55,7 @@ export default function AdminGamingSetupsPage() {
     s.description?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleOpenModal = (setup?: any) => {
+  const handleOpenModal = (setup?: GamingSetup) => {
     if (setup) {
       setEditingSetup(setup);
       setFormData({ ...setup });

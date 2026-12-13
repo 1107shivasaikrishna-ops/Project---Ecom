@@ -12,25 +12,36 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
+interface AdminProduct {
+  id: string;
+  name: string;
+  brand: string;
+  category: string;
+  price: number;
+  cost_price: number;
+  stock: number;
+  image_url: string | null;
+}
+
 export default function ProductsPage() {
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<AdminProduct[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All Categories");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<any | null>(null);
+  const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Form State
-  const [formData, setFormData] = useState<any>({});
+  const [formData, setFormData] = useState<Partial<AdminProduct>>({});
   const supabase = createClient();
 
-  const fetchProducts = async () => {
-    setIsLoading(true);
-    const { data, error } = await supabase
+  const loadProducts = () =>
+    supabase
       .from("products")
       .select("*")
       .order("created_at", { ascending: false });
 
+  const applyProducts = ({ data, error }: { data: AdminProduct[] | null; error: unknown }) => {
     if (error) {
       console.error("Error fetching products:", error);
     } else {
@@ -39,8 +50,13 @@ export default function ProductsPage() {
     setIsLoading(false);
   };
 
+  const fetchProducts = async () => {
+    setIsLoading(true);
+    applyProducts(await loadProducts());
+  };
+
   useEffect(() => {
-    fetchProducts();
+    loadProducts().then(applyProducts);
   }, []);
 
   const filteredProducts = products.filter(p => {
@@ -52,7 +68,7 @@ export default function ProductsPage() {
 
   const categories = ["All Categories", ...Array.from(new Set(products.map(p => p.category).filter(Boolean)))];
 
-  const handleOpenModal = (product?: any) => {
+  const handleOpenModal = (product?: AdminProduct) => {
     if (product) {
       setEditingProduct(product);
       setFormData({ ...product });
