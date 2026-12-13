@@ -22,8 +22,17 @@ export interface KnowledgeDocument {
   title: string;
   sourceType: KnowledgeSourceType;
   content: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   rrfScore?: number;
+}
+
+interface KnowledgeSearchRow {
+  id: string;
+  title: string;
+  source_type: KnowledgeSourceType;
+  content: string;
+  metadata?: Record<string, unknown>;
+  rrf_score?: number;
 }
 
 // Enterprise fallback knowledge database for instant sub-millisecond retrieval
@@ -97,7 +106,7 @@ export async function searchUnifiedKnowledgeBase(
       return FALLBACK_KNOWLEDGE_BASE.slice(0, limit);
     }
 
-    return data.map((item: any) => ({
+    return data.map((item: KnowledgeSearchRow) => ({
       id: item.id,
       title: item.title,
       sourceType: item.source_type,

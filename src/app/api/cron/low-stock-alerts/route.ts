@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabaseClient";
 import { sendMail } from "@/lib/mail";
 
+interface LowStockProduct {
+  name: string;
+  brand: string | null;
+  category: string | null;
+  stock: number;
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const secret = searchParams.get("secret");
@@ -26,7 +33,7 @@ export async function GET(request: Request) {
     }
 
     // 2. Prepare low-stock email summary
-    const rowsHtml = lowStockProducts.map((p: any) => `
+    const rowsHtml = lowStockProducts.map((p: LowStockProduct) => `
       <tr style="border-bottom: 1px solid #ddd;">
         <td style="padding: 10px; text-align: left; font-size: 13px; font-weight: bold; color: #333;">${p.name}</td>
         <td style="padding: 10px; text-align: left; font-size: 12px; color: #555;">${p.brand || 'Generic'}</td>
@@ -78,8 +85,12 @@ export async function GET(request: Request) {
     });
 
     return NextResponse.json({ success: true, alertedCount: lowStockProducts.length });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Cron Stock Alert Error:", error);
-    return NextResponse.json({ error: error.message || "Failed to run stock alert cron" }, { status: 500 });
+    const message =
+      typeof error === "object" && error !== null && "message" in error
+        ? String(error.message)
+        : "";
+    return NextResponse.json({ error: message || "Failed to run stock alert cron" }, { status: 500 });
   }
 }

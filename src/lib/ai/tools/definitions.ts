@@ -3,6 +3,17 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { calculatePCCompatibility } from "@/lib/ai/pcBuilder/compatibilityEngine";
 
+interface ComponentSuggestion {
+  name: string;
+  price: number;
+  rating?: number;
+  compatibility?: string;
+  speed?: string;
+  specs?: string;
+  backupMinutes?: string;
+  costPerPage?: string;
+}
+
 // ===================================================================
 // 1. PRODUCT ADVISORY & CATALOG SEARCH TOOLS
 // ===================================================================
@@ -50,8 +61,12 @@ export const searchCatalogTool = tool({
       });
       if (error) return { products: [], note: error.message };
       return { products: data };
-    } catch (err: any) {
-      return { error: err.message };
+    } catch (err: unknown) {
+      const message =
+        typeof err === "object" && err !== null && "message" in err
+          ? String(err.message)
+          : undefined;
+      return { error: message };
     }
   },
 });
@@ -112,7 +127,7 @@ export const recommendPCComponentsTool = tool({
     currentBuildSpecs: z.string().optional(),
   }),
   execute: async ({ targetCategory, budget, currentBuildSpecs }) => {
-    const recommendations: Record<string, any[]> = {
+    const recommendations: Record<string, ComponentSuggestion[]> = {
       RAM: [
         { name: "Corsair Vengeance 32GB (2x16GB) DDR5 6000MHz", price: 10500, rating: 4.9, compatibility: "DDR5 Motherboards" },
         { name: "G.Skill Ripjaws V 16GB (2x8GB) DDR4 3200MHz", price: 3800, rating: 4.8, compatibility: "DDR4 Motherboards" },

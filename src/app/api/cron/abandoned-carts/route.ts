@@ -2,6 +2,14 @@ import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabaseClient";
 import { sendMail } from "@/lib/mail";
 
+interface AbandonedCartItem {
+  name: string;
+  quantity: number;
+  price: string | number;
+  image_url?: string;
+  image?: string;
+}
+
 export async function GET(request: Request) {
   // Simple check for cron authorization secret (if configured)
   const { searchParams } = new URL(request.url);
@@ -37,7 +45,7 @@ export async function GET(request: Request) {
       if (!customer || !customer.email) continue;
 
       // Compile a premium looking recovery email template
-      const itemsHtml = items.map((item: any) => `
+      const itemsHtml = items.map((item: AbandonedCartItem) => `
         <div style="display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee;">
           <img src="${item.image_url || item.image || 'https://placehold.co/100'}" alt="${item.name}" style="width: 50px; height: 50px; object-fit: contain; margin-right: 15px; border-radius: 4px;" />
           <div style="flex: 1;">
@@ -90,8 +98,12 @@ export async function GET(request: Request) {
     }
 
     return NextResponse.json({ success: true, processed: processedCount });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Cron Recovery Error:", error);
-    return NextResponse.json({ error: error.message || "Failed to process recovery cron" }, { status: 500 });
+    const message =
+      typeof error === "object" && error !== null && "message" in error
+        ? String(error.message)
+        : "";
+    return NextResponse.json({ error: message || "Failed to process recovery cron" }, { status: 500 });
   }
 }

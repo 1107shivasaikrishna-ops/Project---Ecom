@@ -84,6 +84,13 @@ export interface RawOrder {
     email?: string;
     phone?: string;
   };
+  latitude?: number | null;
+  longitude?: number | null;
+}
+
+export interface DbProduct {
+  id: string | number;
+  name?: string | null;
 }
 
 export function getImageForProductName(name: string): string {
@@ -100,7 +107,7 @@ export function getImageForProductName(name: string): string {
 /**
  * Transforms a raw Supabase order record into the new enterprise schema.
  */
-export function adaptOrder(rawOrder: RawOrder, dbProducts?: any[]): Order {
+export function adaptOrder(rawOrder: RawOrder, dbProducts?: DbProduct[]): Order {
   
   // Try to parse out the name/address from the legacy "delivery_address" field
   // Legacy format: "Customer: Name | Phone: 123 | Address: 123 St"
@@ -226,8 +233,8 @@ export function adaptOrder(rawOrder: RawOrder, dbProducts?: any[]): Order {
       city: "Nizamabad", // Defaulting based on store location
       state: "Telangana",
       pincode: "503003",
-      latitude: (rawOrder as any).latitude || null,
-      longitude: (rawOrder as any).longitude || null,
+      latitude: (rawOrder.latitude || null) as Order["shipping"]["latitude"],
+      longitude: (rawOrder.longitude || null) as Order["shipping"]["longitude"],
     },
     orderStatus: status,
     createdAt: rawOrder.created_at,

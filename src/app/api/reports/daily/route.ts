@@ -6,6 +6,12 @@ import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabaseClient";
 import { exportOrdersToExcel } from "@/lib/excelExport";
 
+interface OrderItemRow {
+  order_id: string;
+  product_id: string;
+  quantity: number;
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const date = searchParams.get("date");
@@ -42,13 +48,13 @@ export async function GET(request: Request) {
       
       const productMap = new Map();
       if (productsData) {
-        productsData.forEach((p: any) => {
+        productsData.forEach((p: { id: string; name: string }) => {
           productMap.set(p.id, p.name);
         });
       }
 
       // Map products to items
-      const itemsWithProducts = orderItems.map((item: any) => {
+      const itemsWithProducts = orderItems.map((item: OrderItemRow) => {
         const name = productMap.get(item.product_id) || "Unknown Product";
         return {
           ...item,
@@ -57,8 +63,8 @@ export async function GET(request: Request) {
       });
       
       // Attach items to orders
-      finalOrders = finalOrders.map((order: any) => {
-        const itemsForOrder = itemsWithProducts.filter((i: any) => i.order_id === order.id);
+      finalOrders = finalOrders.map((order) => {
+        const itemsForOrder = itemsWithProducts.filter((i: { order_id: string }) => i.order_id === order.id);
         return {
           ...order,
           order_items: itemsForOrder
