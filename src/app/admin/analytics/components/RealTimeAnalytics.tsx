@@ -5,10 +5,17 @@ import { createClient } from "@/lib/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import { Activity, Globe, Monitor, Smartphone, Clock } from "lucide-react";
 
+interface RealtimeEvent {
+  id: string | number;
+  event_name: string;
+  event_props?: unknown;
+  created_at: string;
+}
+
 export default function RealTimeAnalytics() {
   const supabase = createClient();
   const [activeUsers, setActiveUsers] = useState<number>(0);
-  const [recentEvents, setRecentEvents] = useState<any[]>([]);
+  const [recentEvents, setRecentEvents] = useState<RealtimeEvent[]>([]);
 
   useEffect(() => {
     // Fetch initial state
@@ -41,7 +48,7 @@ export default function RealTimeAnalytics() {
     // Subscribe to realtime
     const channel = supabase.channel('realtime-analytics')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'analytics_events' }, payload => {
-        setRecentEvents(prev => [payload.new, ...prev].slice(0, 10));
+        setRecentEvents(prev => [payload.new as RealtimeEvent, ...prev].slice(0, 10));
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'analytics_pageviews' }, payload => {
         setActiveUsers(prev => prev + 1); // Simplistic active user increment

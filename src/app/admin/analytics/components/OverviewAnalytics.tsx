@@ -6,13 +6,33 @@ import { motion } from "framer-motion";
 import { Users, MousePointer2, Activity, Clock, ShoppingCart, CreditCard } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
+interface DashboardOverview {
+  total_visitors?: number;
+  total_sessions?: number;
+  total_pageviews?: number;
+  avg_session_duration_seconds?: number;
+}
+
+interface FunnelData {
+  product_view?: number;
+  add_to_cart?: number;
+  checkout_start?: number;
+  purchase?: number;
+}
+
+interface TopProduct {
+  sku: string;
+  views: number;
+  purchases: number;
+}
+
 export default function OverviewAnalytics() {
   const supabase = createClient();
   const [loading, setLoading] = useState(true);
   
-  const [overview, setOverview] = useState<any>(null);
-  const [funnel, setFunnel] = useState<any>(null);
-  const [topProducts, setTopProducts] = useState<any[]>([]);
+  const [overview, setOverview] = useState<DashboardOverview | null>(null);
+  const [funnel, setFunnel] = useState<FunnelData | null>(null);
+  const [topProducts, setTopProducts] = useState<TopProduct[]>([]);
 
   useEffect(() => {
     async function fetchData() {

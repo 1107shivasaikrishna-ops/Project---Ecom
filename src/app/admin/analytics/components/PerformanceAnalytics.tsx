@@ -9,12 +9,25 @@ import {
 import { motion } from "framer-motion";
 import { Zap, AlertTriangle, AlertCircle, Clock, MousePointer2 } from "lucide-react";
 
+interface PerfRow {
+  metric_name: string;
+  metric_value: number | string;
+}
+
+interface ErrorRow {
+  id: string | number;
+  created_at: string;
+  error_type: string;
+  error_message: string;
+  url?: string | null;
+}
+
 export default function PerformanceAnalytics() {
   const supabase = createClient();
   const [loading, setLoading] = useState(true);
   
-  const [perfData, setPerfData] = useState<any[]>([]);
-  const [errorData, setErrorData] = useState<any[]>([]);
+  const [perfData, setPerfData] = useState<PerfRow[]>([]);
+  const [errorData, setErrorData] = useState<ErrorRow[]>([]);
 
   useEffect(() => {
     async function fetchData() {
