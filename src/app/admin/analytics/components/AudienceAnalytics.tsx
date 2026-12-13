@@ -8,13 +8,18 @@ import { Globe, Laptop, Smartphone } from "lucide-react";
 
 const COLORS = ['#3B82F6', '#8B5CF6', '#10B981', '#F59E0B', '#EF4444'];
 
+interface ChartSlice {
+  name: string;
+  value: number;
+}
+
 export default function AudienceAnalytics() {
   const supabase = createClient();
   const [loading, setLoading] = useState(true);
   
-  const [devices, setDevices] = useState<any[]>([]);
-  const [browsers, setBrowsers] = useState<any[]>([]);
-  const [os, setOs] = useState<any[]>([]);
+  const [devices, setDevices] = useState<ChartSlice[]>([]);
+  const [browsers, setBrowsers] = useState<ChartSlice[]>([]);
+  const [os, setOs] = useState<ChartSlice[]>([]);
 
   useEffect(() => {
     async function fetchData() {
@@ -25,9 +30,9 @@ export default function AudienceAnalytics() {
           .select("device_type, browser, os");
 
         if (visitors) {
-          const devMap: any = {};
-          const brMap: any = {};
-          const osMap: any = {};
+          const devMap: Record<string, number> = {};
+          const brMap: Record<string, number> = {};
+          const osMap: Record<string, number> = {};
 
           visitors.forEach(v => {
             if (v.device_type) devMap[v.device_type] = (devMap[v.device_type] || 0) + 1;
