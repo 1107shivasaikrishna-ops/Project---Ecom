@@ -26,6 +26,20 @@ type Order = {
   is_corporate?: boolean;
 };
 
+// Row shapes returned by Supabase (only the fields used below)
+type ProductRow = {
+  id: string | number;
+  name: string;
+};
+
+type OrderItemRow = {
+  id: string;
+  product_id: string | number;
+  quantity: number;
+  price_at_purchase?: number | string | null;
+  price?: number | string | null;
+};
+
 export async function generateInvoicePdf(orderId: string): Promise<ArrayBuffer> {
   // fetch order + items
   const { data: orderData, error: orderError } = await supabase
@@ -89,12 +103,12 @@ export async function generateInvoicePdf(orderId: string): Promise<ArrayBuffer> 
     
     const productMap = new Map();
     if (productsData) {
-      productsData.forEach((p: any) => {
+      productsData.forEach((p: ProductRow) => {
         productMap.set(p.id, p.name);
       });
     }
 
-    items = orderData.order_items.map((it: any) => ({
+    items = orderData.order_items.map((it: OrderItemRow) => ({
       id: it.id,
       product_name: productMap.get(it.product_id) || `Product ${String(it.product_id).substring(0,8) || ""}`,
       quantity: it.quantity,
