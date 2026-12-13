@@ -11,7 +11,7 @@ export default function CustomersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCustomer, setSelectedCustomer] = useState<any>(null);
+  const [selectedCustomer, setSelectedCustomer] = useState<Order["customer"] | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const supabase = createClient();
 

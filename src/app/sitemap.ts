@@ -1,6 +1,12 @@
 import { MetadataRoute } from 'next';
 import { createClient } from '@/lib/supabase/server';
 
+interface ProductSitemapRow {
+  id: string | number;
+  category?: string | null;
+  updated_at?: string | null;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://srinivasa-computers.com';
   const supabase = await createClient();
@@ -26,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .select('id, category, updated_at');
     // Using simple select since 'status' might not exist in this db schema or might be unpopulated
 
-  const productRoutes = (products || []).map((product: any) => {
+  const productRoutes = ((products || []) as ProductSitemapRow[]).map((product) => {
     return {
       url: `${baseUrl}/products/${product.id}`,
       lastModified: new Date(product.updated_at || new Date()),

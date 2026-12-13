@@ -15,7 +15,7 @@ const RATES = {
 
 export default function AmcPage() {
   const supabase = createClient();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<{ id: string } | null>(null);
   const [companyName, setCompanyName] = useState("");
   const [gstin, setGstin] = useState("");
 
