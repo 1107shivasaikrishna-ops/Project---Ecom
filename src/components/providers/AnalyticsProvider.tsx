@@ -18,9 +18,13 @@ export default function AnalyticsProvider() {
           tracker.trackError("api_error", `HTTP ${response.status} on ${args[0]}`);
         }
         return response;
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (!args[0].toString().includes('/api/analytics')) {
-          tracker.trackError("api_failure", err.message, err.stack);
+          if (err instanceof Error) {
+            tracker.trackError("api_failure", err.message, err.stack);
+          } else {
+            tracker.trackError("api_failure", String(err));
+          }
         }
         throw err;
       }

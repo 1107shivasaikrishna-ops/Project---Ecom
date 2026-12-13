@@ -119,13 +119,13 @@ export async function POST(req: NextRequest) {
     }));
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error(JSON.stringify({
       level: "error",
       type: "ingestion_error",
       correlationId,
-      message: error.message,
-      stack: error.stack
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined
     }));
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }

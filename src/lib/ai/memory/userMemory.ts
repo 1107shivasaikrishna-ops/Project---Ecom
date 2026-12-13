@@ -10,7 +10,7 @@ export interface CustomerMemoryProfile {
   previousRecommendations?: Array<{ productId: string; name: string; date: string }>;
   searchHistory?: string[];
   supportTickets?: Array<{ ticketId: string; issue: string; status: string }>;
-  conversationContext?: Record<string, any>;
+  conversationContext?: Record<string, unknown>;
 }
 
 // In-memory fallback cache when Supabase database connection is offline

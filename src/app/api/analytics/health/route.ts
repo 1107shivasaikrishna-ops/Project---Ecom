@@ -23,10 +23,14 @@ export async function GET() {
       endpoint_latency_ms: totalLatency,
       timestamp: new Date().toISOString()
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : (error as { message?: string } | null)?.message ?? String(error);
     return NextResponse.json({
       status: "unhealthy",
-      error: error.message,
+      error: message,
       timestamp: new Date().toISOString()
     }, { status: 503 });
   }
