@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShieldAlert, Check, X } from "lucide-react";
 
@@ -15,24 +15,28 @@ export function setConsentState(granted: boolean) {
   window.dispatchEvent(new Event("analytics_consent_changed"));
 }
 
-export default function CookieBanner() {
-  const [isVisible, setIsVisible] = useState(false);
+function subscribeToConsent(onChange: () => void) {
+  window.addEventListener("analytics_consent_changed", onChange);
+  return () => window.removeEventListener("analytics_consent_changed", onChange);
+}
 
-  useEffect(() => {
-    const hasConsented = localStorage.getItem("sc_analytics_consent");
-    if (hasConsented === null) {
-      setIsVisible(true);
-    }
-  }, []);
+function getBannerSnapshot() {
+  return localStorage.getItem("sc_analytics_consent") === null;
+}
+
+function getServerBannerSnapshot() {
+  return false;
+}
+
+export default function CookieBanner() {
+  const isVisible = useSyncExternalStore(subscribeToConsent, getBannerSnapshot, getServerBannerSnapshot);
 
   const handleAccept = () => {
     setConsentState(true);
-    setIsVisible(false);
   };
 
   const handleDecline = () => {
     setConsentState(false);
-    setIsVisible(false);
   };
 
   return (

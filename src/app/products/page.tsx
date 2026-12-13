@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense, useState, useMemo, useEffect } from "react";
+import { Suspense, useState, useMemo, useEffect, useSyncExternalStore } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   Search,
@@ -11,20 +11,22 @@ import {
 } from "lucide-react";
 import { allProducts, Product } from "@/lib/products";
 
+function subscribeToCompare(onChange: () => void) {
+  window.addEventListener("sc_compare_changed", onChange);
+  return () => window.removeEventListener("sc_compare_changed", onChange);
+}
+
+function getCompareSnapshot() {
+  return localStorage.getItem("sc_compare_list") || "[]";
+}
+
+function getServerCompareSnapshot() {
+  return "[]";
+}
+
 function CompareToggle({ productId }: { productId: string | number }) {
-  const [isChecked, setIsChecked] = useState(false);
-
-  useEffect(() => {
-    const list = JSON.parse(localStorage.getItem("sc_compare_list") || "[]");
-    setIsChecked(list.includes(String(productId)));
-
-    const handleUpdate = () => {
-      const currentList = JSON.parse(localStorage.getItem("sc_compare_list") || "[]");
-      setIsChecked(currentList.includes(String(productId)));
-    };
-    window.addEventListener("sc_compare_changed", handleUpdate);
-    return () => window.removeEventListener("sc_compare_changed", handleUpdate);
-  }, [productId]);
+  const rawList = useSyncExternalStore(subscribeToCompare, getCompareSnapshot, getServerCompareSnapshot);
+  const isChecked: boolean = JSON.parse(rawList).includes(String(productId));
 
   const handleToggle = () => {
     let list = JSON.parse(localStorage.getItem("sc_compare_list") || "[]");
@@ -122,19 +124,8 @@ function ProductCard({ product }: { product: Product }) {
 }
 
 function CompareBar() {
-  const [compareList, setCompareList] = useState<string[]>([]);
-
-  useEffect(() => {
-    const list = JSON.parse(localStorage.getItem("sc_compare_list") || "[]");
-    setCompareList(list);
-
-    const handleUpdate = () => {
-      const currentList = JSON.parse(localStorage.getItem("sc_compare_list") || "[]");
-      setCompareList(currentList);
-    };
-    window.addEventListener("sc_compare_changed", handleUpdate);
-    return () => window.removeEventListener("sc_compare_changed", handleUpdate);
-  }, []);
+  const rawList = useSyncExternalStore(subscribeToCompare, getCompareSnapshot, getServerCompareSnapshot);
+  const compareList: string[] = JSON.parse(rawList);
 
   const handleClear = () => {
     localStorage.removeItem("sc_compare_list");
@@ -409,4 +400,3 @@ export default function ProductsPage() {
     </div>
   );
 }
-

@@ -1,4 +1,3 @@
-const fs = require('fs');
 
 async function fetchTables() {
   const url = 'https://axdkwoxxwrvtnrksouql.supabase.co/rest/v1/?apikey=sb_publishable_Qg4wKsCeZ6OhwI02uIfUMA_LcQl0BUz';

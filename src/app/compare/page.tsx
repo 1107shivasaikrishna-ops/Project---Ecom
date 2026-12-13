@@ -1,36 +1,45 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { allProducts, Product } from "@/lib/products";
 import { X, ArrowLeft, Star, ShoppingCart, ShieldCheck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 
+function subscribeToCompare(onChange: () => void) {
+  window.addEventListener("sc_compare_changed", onChange);
+  return () => window.removeEventListener("sc_compare_changed", onChange);
+}
+
+function getCompareSnapshot() {
+  return localStorage.getItem("sc_compare_list") || "[]";
+}
+
+function getServerCompareSnapshot() {
+  return "[]";
+}
+
 export default function ComparePage() {
   const { addToCart } = useCart();
-  const [compareItems, setCompareItems] = useState<Product[]>([]);
-  const [addedIds, setAddedIds] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    const list = JSON.parse(localStorage.getItem("sc_compare_list") || "[]");
-    const matched = list
-      .map((id: string) => allProducts.find((p) => String(p.id) === id))
+  const rawList = useSyncExternalStore(subscribeToCompare, getCompareSnapshot, getServerCompareSnapshot);
+  const compareItems = useMemo(() => {
+    const list: string[] = JSON.parse(rawList);
+    return list
+      .map((id) => allProducts.find((p) => String(p.id) === id))
       .filter(Boolean) as Product[];
-    setCompareItems(matched);
-  }, []);
+  }, [rawList]);
+  const [addedIds, setAddedIds] = useState<Record<string, boolean>>({});
 
   const handleRemove = (id: string) => {
     let list = JSON.parse(localStorage.getItem("sc_compare_list") || "[]");
     list = list.filter((item: string) => item !== id);
     localStorage.setItem("sc_compare_list", JSON.stringify(list));
-    setCompareItems(compareItems.filter((item) => String(item.id) !== id));
     window.dispatchEvent(new Event("sc_compare_changed"));
   };
 
   const handleClear = () => {
     localStorage.removeItem("sc_compare_list");
-    setCompareItems([]);
     window.dispatchEvent(new Event("sc_compare_changed"));
   };
 
@@ -96,7 +105,7 @@ export default function ComparePage() {
           <div className="bg-white/10 backdrop-blur-2xl border border-white/20 p-16 flex flex-col items-center justify-center text-center rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
             <h2 className="text-2xl font-playfair font-bold text-white mb-4">No products selected for comparison</h2>
             <p className="text-gray-400 mb-8 max-w-sm font-source-sans">
-              Go back to the catalog and click "+ Compare" on any products to compare them side-by-side.
+              Go back to the catalog and click &quot;+ Compare&quot; on any products to compare them side-by-side.
             </p>
             <Link
               href="/products"
