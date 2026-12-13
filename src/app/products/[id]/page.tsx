@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { allProducts } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
-import ProductClient from "./ProductClient";
+import ProductClient, { type ProductDetail } from "./ProductClient";
 
 type Params = Promise<{ id: string }>;
 
@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const resolvedParams = await params;
   const productId = parseInt(resolvedParams.id);
   
-  let product = allProducts.find(p => p.id === productId);
+  let product: ProductDetail | undefined = allProducts.find(p => p.id === productId);
 
   try {
     const supabase = await createClient();
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
         .single();
       
       if (data && !error) {
-        product = { ...product, ...data } as any;
+        product = { ...product, ...data } as ProductDetail;
       }
     }
   } catch (err) {
@@ -37,13 +37,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     };
   }
 
-  const price = typeof product.price === 'string' ? product.price : `₹${(product.price as any)?.toLocaleString("en-IN")}`;
+  const price = typeof product.price === 'string' ? product.price : `₹${product.price?.toLocaleString("en-IN")}`;
   const brand = product.brand || "Premium";
   const category = product.category || "Product";
 
   return {
     title: `Buy ${product.name} ${price !== "Call for Price" ? `at ${price}` : ""} - Best ${category} in Nizamabad`,
-    description: (product as any).description || `Buy ${product.name} by ${brand} at Srinivasa Computers Nizamabad for ${price}. Best ${category} with genuine warranty, free delivery & expert support. Shop the best ${brand} ${category} online.`,
+    description: product.description || `Buy ${product.name} by ${brand} at Srinivasa Computers Nizamabad for ${price}. Best ${category} with genuine warranty, free delivery & expert support. Shop the best ${brand} ${category} online.`,
     keywords: [
       product.name, `${product.name} price`, `buy ${product.name}`, `${product.name} review`,
       `best ${category}`, `best ${category} Nizamabad`, `${brand} ${category} price`,
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       description: `Buy ${product.name} by ${brand} for ${price}. Best ${category} with genuine warranty at Srinivasa Computers Nizamabad.`,
       images: [
         {
-          url: (product as any).images?.[0] || product.image || "/ease-1000.png",
+          url: product.images?.[0] || product.image || "/ease-1000.png",
           width: 800,
           height: 600,
           alt: `${product.name} - Buy at Srinivasa Computers`,
@@ -66,7 +66,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       card: "summary_large_image",
       title: `${product.name} - ${price} | Srinivasa Computers`,
       description: `Buy the ${product.name} by ${brand} for ${price}. Best deal at Srinivasa Computers Nizamabad.`,
-      images: [(product as any).images?.[0] || product.image || "/ease-1000.png"],
+      images: [product.images?.[0] || product.image || "/ease-1000.png"],
     }
   };
 }
@@ -87,7 +87,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
   const resolvedParams = await params;
   const productId = parseInt(resolvedParams.id);
   
-  let product = allProducts.find(p => p.id === productId);
+  let product: ProductDetail | undefined = allProducts.find(p => p.id === productId);
 
   try {
     const supabase = await createClient();
@@ -104,7 +104,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
           ...product,
           ...data,
           price: numericPrice > 0 ? numericPrice : (product?.price || "Call for Price"),
-        } as any;
+        } as ProductDetail;
       }
     }
   } catch (err) {
@@ -136,8 +136,8 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
     "@context": "https://schema.org",
     "@type": "Product",
     "name": product.name,
-    "image": (product as any).images?.[0] || product.image || "https://srinivasa-computers.com/ease-1000.png",
-    "description": (product as any).description || `Discover unparalleled performance and reliability with the ${product.name}.`,
+    "image": product.images?.[0] || product.image || "https://srinivasa-computers.com/ease-1000.png",
+    "description": product.description || `Discover unparalleled performance and reliability with the ${product.name}.`,
     "brand": {
       "@type": "Brand",
       "name": product.brand || "Srinivasa Computers"
@@ -157,8 +157,8 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
     },
     "aggregateRating": {
       "@type": "AggregateRating",
-      "ratingValue": (product as any).rating || 5,
-      "reviewCount": (product as any).reviews || 24
+      "ratingValue": product.rating || 5,
+      "reviewCount": product.reviews || 24
     }
   };
 

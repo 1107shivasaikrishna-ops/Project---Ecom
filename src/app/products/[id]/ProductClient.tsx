@@ -19,9 +19,26 @@ import {
 } from "lucide-react";
 import { Product } from "@/types/schema";
 
+// Shape of the catalog product used on the product detail page
+export interface ProductDetail {
+  id: number | string;
+  name: string;
+  brand?: string;
+  category?: string;
+  price?: number | string;
+  image?: string;
+  images?: string[];
+  description?: string;
+  rating?: number;
+  reviews?: number;
+  tag?: string;
+  tagColor?: string;
+  specs?: string[];
+}
+
 interface ProductClientProps {
-  product: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-  relatedProducts: any[]; // eslint-disable-line @typescript-eslint/no-explicit-any
+  product: ProductDetail;
+  relatedProducts: ProductDetail[];
   bgImage: string;
 }
 
@@ -30,7 +47,7 @@ export default function ProductClient({ product, relatedProducts, bgImage }: Pro
   const [added, setAdded] = useState(false);
   const supabase = createClient();
 
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<{ id: string } | null>(null);
   const [isRfqOpen, setIsRfqOpen] = useState(false);
   const [rfqQty, setRfqQty] = useState(10);
   const [rfqCompany, setRfqCompany] = useState("");
@@ -81,7 +98,7 @@ export default function ProductClient({ product, relatedProducts, bgImage }: Pro
       name: product.name,
       price: parsedPrice,
       quantity: 1,
-      image: (product.images && product.images[0]) || (product as any).image || "/ease-1000.png"
+      image: (product.images && product.images[0]) || product.image || "/ease-1000.png"
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
@@ -127,7 +144,7 @@ export default function ProductClient({ product, relatedProducts, bgImage }: Pro
     ? `₹${product.price.toLocaleString("en-IN")}`
     : product.price || "Call for Price";
 
-  const productImage = (product.images && product.images[0]) || (product as any).image || "/ease-1000.png";
+  const productImage = (product.images && product.images[0]) || product.image || "/ease-1000.png";
 
   return (
     <div className="bg-[#121212] min-h-screen text-white pt-24 pb-20 relative transition-colors duration-1000">
@@ -169,12 +186,12 @@ export default function ProductClient({ product, relatedProducts, bgImage }: Pro
           {/* Image Gallery */}
           <div className="w-1/3 order-last shrink-0">
             <div className="bg-[#1A1A1A] border border-white/5 h-[300px] md:h-[400px] relative rounded-sm flex items-center justify-center p-4 sticky top-32">
-              {(product as any).tag && (
+              {product.tag && (
                 <div
                   className="absolute top-6 left-6 z-10 text-[10px] font-inter font-bold text-[#121212] px-4 py-1.5 uppercase tracking-widest shadow-lg"
-                  style={{ backgroundColor: (product as any).tagColor || "var(--color-gold)" }}
+                  style={{ backgroundColor: product.tagColor || "var(--color-gold)" }}
                 >
-                  {(product as any).tag}
+                  {product.tag}
                 </div>
               )}
 
@@ -203,12 +220,12 @@ export default function ProductClient({ product, relatedProducts, bgImage }: Pro
                   {[...Array(5)].map((_, i) => (
                     <Star
                       key={i}
-                      className={`w-4 h-4 ${i < Math.floor((product as any).rating || 5) ? 'fill-[var(--color-gold)] text-[var(--color-gold)]' : 'fill-gray-700 text-gray-700'}`}
+                      className={`w-4 h-4 ${i < Math.floor(product.rating || 5) ? 'fill-[var(--color-gold)] text-[var(--color-gold)]' : 'fill-gray-700 text-gray-700'}`}
                     />
                   ))}
                 </div>
                 <span className="text-xs text-gray-400 ml-2 font-source-sans">
-                  ({(product as any).reviews || 0} Reviews)
+                  ({product.reviews || 0} Reviews)
                 </span>
               </div>
             </div>
@@ -230,11 +247,11 @@ export default function ProductClient({ product, relatedProducts, bgImage }: Pro
             </p>
 
             {/* Specs */}
-            {(product as any).specs && (product as any).specs.length > 0 && (
+            {product.specs && product.specs.length > 0 && (
               <div className="mb-12">
                 <h3 className="text-xs font-inter font-bold uppercase tracking-widest text-white mb-6 pb-2 border-b border-white/10">Key Specifications</h3>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8">
-                  {(product as any).specs.map((spec: string, idx: number) => (
+                  {product.specs.map((spec: string, idx: number) => (
                     <li key={idx} className="flex items-start gap-3">
                       <div className="mt-1 flex-shrink-0 text-[var(--color-gold)]">
                         <Check className="w-4 h-4" />
@@ -307,7 +324,7 @@ export default function ProductClient({ product, relatedProducts, bgImage }: Pro
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {relatedProducts.map(related => {
-                const relatedImg = (related.images && related.images[0]) || (related as any).image || "/ease-1000.png";
+                const relatedImg = (related.images && related.images[0]) || related.image || "/ease-1000.png";
                 return (
                   <Link href={`/products/${related.id}`} key={related.id} className="group bg-[#1A1A1A] border border-white/5 p-4 rounded-sm flex flex-col hover:border-[var(--color-gold)]/50 transition-colors">
                     <div className="w-full aspect-square relative mb-4 bg-white/5 rounded-sm p-4 flex items-center justify-center">
