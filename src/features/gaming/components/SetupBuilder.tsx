@@ -52,6 +52,13 @@ const getComponentImage = (product: Product) => {
   return '/placeholder.png';
 };
 
+// Some products (like the mock ones) carry a plain `price` that is not part of
+// the Product type. Read it safely without using `any`.
+const getLegacyPrice = (product: Product): number | string | undefined => {
+  const raw = (product as unknown as { price?: unknown }).price;
+  return typeof raw === "number" || typeof raw === "string" ? raw : undefined;
+};
+
 interface SetupBuilderProps {
   availableProducts: Record<string, Product[]>;
 }
@@ -89,12 +96,13 @@ export default function SetupBuilder({ availableProducts }: SetupBuilderProps) {
     return Object.values(selectedComponents).reduce((total, item) => {
       let itemPrice = 0;
       if (item) {
+        const legacyPrice = getLegacyPrice(item);
         if (item.pricing && item.pricing.sellingPrice) {
           itemPrice = item.pricing.sellingPrice;
-        } else if (typeof (item as any).price === 'number') {
-          itemPrice = (item as any).price;
-        } else if (typeof (item as any).price === 'string') {
-          itemPrice = parseFloat((item as any).price.replace(/[^\d.]/g, "")) || 0;
+        } else if (typeof legacyPrice === 'number') {
+          itemPrice = legacyPrice;
+        } else if (typeof legacyPrice === 'string') {
+          itemPrice = parseFloat(legacyPrice.replace(/[^\d.]/g, "")) || 0;
         }
       }
       return total + itemPrice;
@@ -141,7 +149,7 @@ export default function SetupBuilder({ availableProducts }: SetupBuilderProps) {
     // Add all selected components to the cart
     Object.values(selectedComponents).forEach((item) => {
       if (item) {
-        const itemPrice = item.pricing?.sellingPrice || (item as any).price || 0;
+        const itemPrice = item.pricing?.sellingPrice || getLegacyPrice(item) || 0;
         addToCart({
           id: item.id,
           name: item.name,
@@ -300,7 +308,7 @@ export default function SetupBuilder({ availableProducts }: SetupBuilderProps) {
                   </div>
                   <div className="mt-auto">
                     <p className="text-[var(--color-alienware-cyan)] font-orbitron text-sm font-bold mb-3">
-                      ₹{((product.pricing?.sellingPrice) || (product as any).price || 0).toLocaleString("en-IN")}
+                      ₹{((product.pricing?.sellingPrice) || getLegacyPrice(product) || 0).toLocaleString("en-IN")}
                     </p>
                     <button 
                       onClick={(e) => {
@@ -368,7 +376,7 @@ export default function SetupBuilder({ availableProducts }: SetupBuilderProps) {
                 
                 <div className="mt-auto flex items-center justify-between">
                   <span className="text-2xl font-bold text-[var(--color-gold)] font-orbitron">
-                    ₹{((previewProduct.pricing?.sellingPrice) || (previewProduct as any).price || 0).toLocaleString("en-IN")}
+                    ₹{((previewProduct.pricing?.sellingPrice) || getLegacyPrice(previewProduct) || 0).toLocaleString("en-IN")}
                   </span>
                 </div>
               </div>
