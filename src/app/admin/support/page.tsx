@@ -136,7 +136,7 @@ export default function SupportPage() {
                   <span className={`px-2 py-1 rounded-md text-xs font-semibold ${getPriorityColor(ticket.priority)}`}>
                     {ticket.priority} Priority
                   </span>
-                  <button className="text-[#8E8E93] hover:text-white transition-colors">
+                  <button aria-label="More options" className="text-[#8E8E93] hover:text-white transition-colors">
                     <MoreVertical className="w-5 h-5" />
                   </button>
                 </div>

@@ -1,13 +1,115 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle, ArrowRight, Package } from "lucide-react";
 import { Suspense } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { useCart } from "@/context/CartContext";
 
 function SuccessContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("order_id");
+  const sessionId = searchParams.get("session_id");
+  const { clearCart } = useCart();
+
+  useEffect(() => {
+    const processPaymentSuccess = async () => {
+      if (orderId && sessionId) {
+        try {
+          const supabase = createClient();
+          
+          // 1. Fetch current order status first to avoid duplicate handling
+          const { data: order, error: fetchError } = await supabase
+            .from("orders")
+            .select("status, customer_id, total_amount")
+            .eq("id", orderId)
+            .single();
+
+          if (fetchError || !order) {
+            console.error("Order not found or fetch error:", fetchError);
+            return;
+          }
+
+          if (order.status !== "Paid") {
+            // A. Update status to paid
+            const { error: updateError } = await supabase
+              .from("orders")
+              .update({ status: "Paid" })
+              .eq("id", orderId);
+              
+            if (updateError) throw updateError;
+            
+            // B. Clear the shopping cart
+            clearCart();
+
+            // C. Fetch order items to deduct stock and map for email
+            const { data: items, error: itemsError } = await supabase
+              .from("order_items")
+              .select("*")
+              .eq("order_id", orderId);
+
+            if (!itemsError && items) {
+              // Deduct stock
+              for (const item of items) {
+                const { data: productData, error: productError } = await supabase
+                  .from("products")
+                  .select("stock")
+                  .eq("id", item.product_id)
+                  .single();
+
+                if (!productError && productData) {
+                  const currentStock = productData.stock || 0;
+                  const newStock = Math.max(0, currentStock - item.quantity);
+
+                  await supabase
+                    .from("products")
+                    .update({ stock: newStock })
+                    .eq("id", item.product_id);
+                }
+              }
+
+              // D. Fetch customer info to send the confirmation email
+              const { data: customer, error: customerError } = await supabase
+                .from("customers")
+                .select("email, name, full_name")
+                .eq("id", order.customer_id)
+                .single();
+
+              if (!customerError && customer && customer.email) {
+                // Map items to match what email api expects
+                const mappedItems = items.map((item: { product_id: string; product_name: string; price_at_purchase: number; quantity: number }) => ({
+                  id: item.product_id,
+                  name: item.product_name,
+                  price: String(item.price_at_purchase),
+                  quantity: item.quantity,
+                  image: "/ease-1000.png"
+                }));
+
+                await fetch("/api/email", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    type: "order_confirmation",
+                    email: customer.email,
+                    orderId: orderId,
+                    customerName: customer.full_name || customer.name || "Customer",
+                    items: mappedItems,
+                    totalAmount: order.total_amount
+                  }),
+                }).catch(e => console.error("Failed to send Stripe success email:", e));
+              }
+            }
+          }
+        } catch (e) {
+          console.error("Failed to update status and process success flow:", e);
+        }
+      }
+    };
+    processPaymentSuccess();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderId, sessionId]);
 
   return (
     <div className="bg-[#1A1A1A] border border-white/10 p-12 text-center rounded-sm max-w-2xl mx-auto shadow-2xl relative overflow-hidden">

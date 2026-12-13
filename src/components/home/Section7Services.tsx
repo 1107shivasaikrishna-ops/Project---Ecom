@@ -34,11 +34,11 @@ const services = [
     link: "/services#amc"
   },
   {
-    id: "data-recovery",
-    title: "Data Recovery",
-    description: "Advanced forensic data retrieval and backup solutions to protect your most valuable digital assets.",
-    icon: Database,
-    link: "/services#data-recovery"
+    id: "data-security",
+    title: "Data Security",
+    description: "Enterprise cybersecurity protocols, data encryption, and security audits to protect your digital assets.",
+    icon: ShieldCheck,
+    link: "/services#data-security"
   },
   {
     id: "diagnostics",

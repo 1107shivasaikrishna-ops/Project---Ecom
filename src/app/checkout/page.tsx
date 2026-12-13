@@ -6,13 +6,13 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useCart } from "@/context/CartContext";
 import { createClient } from "@/lib/supabase/client";
-import { Lock, ShieldCheck, CreditCard, User, Mail, MapPin, Navigation } from "lucide-react";
+import { ShieldCheck, CreditCard, User, MapPin, Navigation } from "lucide-react";
 
 // Dynamically import the map to avoid SSR issues with Leaflet
 const LocationMap = dynamic(() => import("@/components/checkout/LocationMap"), { ssr: false });
 
 export default function CheckoutPage() {
-  const { cart, clearCart } = useCart();
+  const { cart, clearCart, isCorporate } = useCart();
   const router = useRouter();
   const supabase = createClient();
 
@@ -22,6 +22,7 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
   const [isLocating, setIsLocating] = useState(false);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "stripe">("cod");
 
   const [formData, setFormData] = useState({
     name: "",
@@ -175,29 +176,127 @@ export default function CheckoutPage() {
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    // Validate form
+    if (!formData.name || !formData.email || !formData.address || !formData.city || !formData.pincode) {
+      const msg = "Please fill in all details before proceeding.";
+      setError(msg);
+      alert(msg);
+      return;
+    }
+
     setProcessing(true);
 
     try {
-      // Validate form
-      if (!formData.name || !formData.email || !formData.address || !formData.city || !formData.pincode) {
-        throw new Error("Please fill in all details before proceeding.");
+      if (!user) throw new Error("User not authenticated.");
+
+      if (paymentMethod === "stripe") {
+        const response = await fetch("/api/checkout/stripe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            cart,
+            userId: user.id,
+            customerDetails: {
+              ...formData,
+              isCorporate,
+              latitude: coords?.lat || null,
+              longitude: coords?.lng || null,
+            },
+          }),
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || "Failed to create checkout session");
+        }
+
+        if (data.url) {
+          window.location.href = data.url;
+        } else {
+          throw new Error("Failed to retrieve checkout URL.");
+        }
+        return;
       }
 
+      // 1. Insert Order
+      const { data: order, error: orderError } = await supabase
+        .from("orders")
+        .insert({
+          customer_id: user.id,
+          total_amount: total,
+          status: "Pending",
+          delivery_address: `${formData.address}, ${formData.city}, ${formData.pincode}`,
+          payment_method: "Cash on Delivery",
+          latitude: coords?.lat || null,
+          longitude: coords?.lng || null,
+        })
+        .select()
+        .single();
 
-      // Store in session storage for the payment portal to access
-      sessionStorage.setItem("checkoutData", JSON.stringify({
-        ...formData,
-        latitude: coords?.lat || null,
-        longitude: coords?.lng || null,
-      }));
-      
-      // Proceed to payment portal
-      router.push("/checkout/payment");
+      if (orderError) throw orderError;
+
+      // 2. Insert Order Items
+      const orderItems = cart.map((item) => {
+        return {
+          order_id: order.id,
+          product_id: String(item.id),
+          quantity: item.quantity,
+          price_at_purchase: getNumericPrice(item.price),
+        };
+      });
+
+      const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
+      if (itemsError) throw itemsError;
+
+      // 3. Deduct Stock from Inventory
+      for (const item of cart) {
+        const { data: productData, error: productError } = await supabase
+          .from("products")
+          .select("stock")
+          .eq("id", item.id)
+          .single();
+        
+        if (!productError && productData) {
+          const currentStock = productData.stock || 0;
+          const newStock = Math.max(0, currentStock - item.quantity);
+          
+          await supabase
+            .from("products")
+            .update({ stock: newStock })
+            .eq("id", item.id);
+        }
+      }
+
+      // 4. Update user address if provided
+      await supabase.from("customers").upsert({
+        id: user.id,
+        name: formData.name,
+        email: formData.email,
+        address: `${formData.address}, ${formData.city}, ${formData.pincode}`,
+      });
+
+      // 5. Send confirmation email
+      await fetch("/api/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "order_confirmation",
+          email: formData.email,
+          orderId: order.id,
+          customerName: formData.name,
+          items: cart,
+          totalAmount: total
+        }),
+      }).catch(e => console.error("Failed to send email", e));
+
+      // 6. Clear Cart and Route to Success
+      clearCart();
+      router.push(`/checkout/success?order_id=${order.id}`);
     } catch (err: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
-      console.error("Validation Error:", err);
-      const msg = err?.message || "Please fill all required fields.";
-      setError(msg);
-      alert(msg);
+      console.error("Checkout Processing Error:", err);
+      setError(err.message || "An unexpected error occurred. Please try again.");
+      alert(err.message || "An unexpected error occurred. Please try again.");
     } finally {
       setProcessing(false);
     }
@@ -289,12 +388,41 @@ export default function CheckoutPage() {
               <h2 className="text-xl font-playfair font-bold text-white mb-6 border-b border-white/5 pb-4 flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-[var(--color-gold)]" /> Payment Details
               </h2>
-              <div className="bg-[#121212] border border-white/10 p-4 rounded-sm flex items-start gap-4">
-                <ShieldCheck className="w-6 h-6 text-emerald-500 shrink-0" />
-                <div>
-                  <p className="font-bold text-white mb-1">Cash on Delivery / Manual Payment</p>
-                  <p className="text-sm text-gray-400">Our team will contact you to arrange payment and delivery after you place your order.</p>
-                </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Cash on Delivery option */}
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod("cod")}
+                  className={`flex items-start gap-4 p-4 rounded-sm border text-left transition-all duration-300 ${
+                    paymentMethod === "cod"
+                      ? "border-[var(--color-gold)] bg-[#121212] shadow-[0_0_15px_rgba(212,175,55,0.1)]"
+                      : "border-white/10 bg-[#121212]/50 hover:border-white/20"
+                  }`}
+                >
+                  <ShieldCheck className={`w-6 h-6 shrink-0 mt-0.5 ${paymentMethod === "cod" ? "text-[var(--color-gold)]" : "text-gray-400"}`} />
+                  <div>
+                    <p className="font-bold text-white mb-1 text-sm">Cash on Delivery</p>
+                    <p className="text-xs text-gray-400 leading-normal">Pay manually upon delivery or via direct contact with our team.</p>
+                  </div>
+                </button>
+
+                {/* Online Payment option */}
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod("stripe")}
+                  className={`flex items-start gap-4 p-4 rounded-sm border text-left transition-all duration-300 ${
+                    paymentMethod === "stripe"
+                      ? "border-[var(--color-gold)] bg-[#121212] shadow-[0_0_15px_rgba(212,175,55,0.1)]"
+                      : "border-white/10 bg-[#121212]/50 hover:border-white/20"
+                  }`}
+                >
+                  <CreditCard className={`w-6 h-6 shrink-0 mt-0.5 ${paymentMethod === "stripe" ? "text-[var(--color-gold)]" : "text-gray-400"}`} />
+                  <div>
+                    <p className="font-bold text-white mb-1 text-sm">Pay Online (Card/UPI)</p>
+                    <p className="text-xs text-gray-400 leading-normal">Secure online payment powered by Stripe. Supports Visa, MasterCard, RuPay.</p>
+                  </div>
+                </button>
               </div>
             </div>
           </div>
@@ -344,9 +472,19 @@ export default function CheckoutPage() {
               <button
                 onClick={handleCheckout}
                 disabled={processing}
-                className="w-full py-4 flex items-center justify-center gap-2 bg-[var(--color-gold)] text-[#121212] font-bold uppercase tracking-widest text-sm transition-colors hover:bg-white disabled:opacity-50"
+                className="w-full py-4 flex items-center justify-center gap-2 bg-[var(--color-gold)] text-[#121212] font-bold uppercase tracking-widest text-sm transition-colors hover:bg-white disabled:opacity-50 cursor-pointer"
               >
-                {processing ? "Processing..." : <><Lock className="w-4 h-4" /> Proceed to Payment</>}
+                {processing ? (
+                  "Processing..."
+                ) : paymentMethod === "stripe" ? (
+                  <>
+                    <CreditCard className="w-4 h-4" /> Pay Now (Stripe)
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck className="w-4 h-4" /> Place Order (COD)
+                  </>
+                )}
               </button>
             </div>
           </div>

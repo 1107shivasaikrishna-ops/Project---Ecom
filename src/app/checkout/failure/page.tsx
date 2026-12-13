@@ -25,10 +25,10 @@ export default function CheckoutFailurePage() {
           
           <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
             <Link
-              href="/checkout/payment"
+              href="/checkout"
               className="px-8 py-4 flex items-center justify-center gap-3 bg-[var(--color-gold)] text-[#121212] font-inter text-xs font-bold uppercase tracking-widest transition-colors hover:bg-white rounded-sm shadow-[0_0_20px_rgba(212,175,55,0.15)] w-full sm:w-auto"
             >
-              <RefreshCw className="w-4 h-4" /> Try Payment Again
+              <RefreshCw className="w-4 h-4" /> Try Again
             </Link>
             <Link
               href="/checkout"

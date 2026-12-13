@@ -192,13 +192,13 @@ export function adaptOrder(rawOrder: RawOrder, dbProducts?: any[]): Order {
   const totalItems = products.reduce((acc: number, p) => acc + p.quantity, 0);
 
   // Extract email, name, and phone from joined customers table if available
-  let email = rawOrder.customers?.email || "customer@example.com";
+  const email = rawOrder.customers?.email || "customer@example.com";
   if (rawOrder.customers?.name) customerName = rawOrder.customers.name;
   if (rawOrder.customers?.phone) phone = rawOrder.customers.phone;
 
   // Use the actual status from the database, normalize capitalization
-  let rawStatus = rawOrder.status || "Pending";
-  let status: Order["orderStatus"] = (rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1).toLowerCase()) as Order["orderStatus"];
+  const rawStatus = rawOrder.status || "Pending";
+  const status: Order["orderStatus"] = (rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1).toLowerCase()) as Order["orderStatus"];
 
   return {
     id: rawOrder.id,

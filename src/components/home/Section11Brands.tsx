@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { motion } from "framer-motion";
 
 const brands = [
@@ -12,11 +13,12 @@ const brands = [
   "AMD",
   "NVIDIA",
   "CISCO",
-  "MICROSOFT"
+  "MICROSOFT",
 ];
 
 export default function Section11Brands() {
-  const duplicatedBrands = [...brands, ...brands, ...brands];
+  // Quadruple so the loop is seamless at any screen size
+  const ticker = [...brands, ...brands, ...brands, ...brands];
 
   return (
     <section className="py-16 bg-[#0A0A0A] border-y border-white/5 overflow-hidden">
@@ -25,24 +27,29 @@ export default function Section11Brands() {
           Trusted Global Partners
         </h3>
       </div>
-      
-      <div className="relative w-full overflow-hidden flex">
-        {/* Left/Right Fade Masks */}
+
+      <div className="relative w-full overflow-hidden">
+        {/* Left / Right Fade Masks */}
         <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#0A0A0A] to-transparent z-10 pointer-events-none" />
         <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#0A0A0A] to-transparent z-10 pointer-events-none" />
 
+        {/* Scrolling Track */}
         <motion.div
-          className="flex gap-16 md:gap-24 px-8 items-center"
-          animate={{ x: ["0%", "-33.333333%"] }}
-          transition={{ ease: "linear", duration: 40, repeat: Infinity }}
+          className="flex gap-16 md:gap-24 whitespace-nowrap w-max"
+          animate={{ x: ["0%", "-50%"] }}
+          transition={{
+            ease: "linear",
+            duration: 30,
+            repeat: Infinity,
+          }}
         >
-          {duplicatedBrands.map((brand, index) => (
-            <div
+          {ticker.map((brand, index) => (
+            <span
               key={index}
-              className="flex-shrink-0 font-inter font-black text-2xl md:text-3xl text-gray-700 tracking-tighter opacity-50 hover:opacity-100 hover:text-white transition-all duration-300 cursor-default"
+              className="flex-shrink-0 font-inter font-black text-2xl md:text-3xl text-gray-700 tracking-tighter select-none hover:text-[var(--color-gold)] hover:opacity-100 transition-all duration-300 cursor-default opacity-50"
             >
               {brand}
-            </div>
+            </span>
           ))}
         </motion.div>
       </div>

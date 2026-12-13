@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Monitor, Laptop, Wrench, Network, Camera, Database, Server, Settings } from "lucide-react";
+import { Monitor, Laptop, Wrench, Network, Camera, ShieldCheck, Server, Settings } from "lucide-react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -32,9 +32,9 @@ const services = [
     description: "Advanced surveillance systems and biometric access controls to guarantee total physical security.",
   },
   {
-    icon: Database,
-    title: "Data Recovery",
-    description: "Professional forensic data recovery services ensuring minimal loss during catastrophic hardware failures.",
+    icon: ShieldCheck,
+    title: "Data Security",
+    description: "Enterprise data encryption, cybersecurity protocols, and security audits ensuring total protection of critical digital assets.",
   },
   {
     icon: Server,

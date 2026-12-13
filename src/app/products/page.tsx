@@ -11,8 +11,54 @@ import {
 } from "lucide-react";
 import { allProducts, Product } from "@/lib/products";
 
+function CompareToggle({ productId }: { productId: string | number }) {
+  const [isChecked, setIsChecked] = useState(false);
+
+  useEffect(() => {
+    const list = JSON.parse(localStorage.getItem("sc_compare_list") || "[]");
+    setIsChecked(list.includes(String(productId)));
+
+    const handleUpdate = () => {
+      const currentList = JSON.parse(localStorage.getItem("sc_compare_list") || "[]");
+      setIsChecked(currentList.includes(String(productId)));
+    };
+    window.addEventListener("sc_compare_changed", handleUpdate);
+    return () => window.removeEventListener("sc_compare_changed", handleUpdate);
+  }, [productId]);
+
+  const handleToggle = () => {
+    let list = JSON.parse(localStorage.getItem("sc_compare_list") || "[]");
+    const idStr = String(productId);
+    if (list.includes(idStr)) {
+      list = list.filter((id: string) => id !== idStr);
+      localStorage.setItem("sc_compare_list", JSON.stringify(list));
+      window.dispatchEvent(new Event("sc_compare_changed"));
+    } else {
+      if (list.length >= 3) {
+        alert("You can compare up to 3 products at a time.");
+        return;
+      }
+      list.push(idStr);
+      localStorage.setItem("sc_compare_list", JSON.stringify(list));
+      window.dispatchEvent(new Event("sc_compare_changed"));
+    }
+  };
+
+  return (
+    <button
+      onClick={handleToggle}
+      className={`text-[10px] font-inter font-bold uppercase tracking-wider px-2 py-1 rounded border transition-colors flex items-center gap-1 ${
+        isChecked
+          ? "bg-[var(--color-gold)] border-[var(--color-gold)] text-black"
+          : "bg-transparent border-white/20 text-gray-400 hover:text-white hover:border-white"
+      }`}
+    >
+      {isChecked ? "✓ Comparing" : "+ Compare"}
+    </button>
+  );
+}
+
 function ProductCard({ product }: { product: Product }) {
-  // Safely parse price for display if it's not a standard string
   const displayPrice = product.price;
 
   return (
@@ -57,8 +103,11 @@ function ProductCard({ product }: { product: Product }) {
         </p>
 
         <div className="mt-auto flex flex-col gap-4">
-          <div className="text-xl font-playfair font-bold text-[var(--color-gold)]">
-            {displayPrice}
+          <div className="flex justify-between items-center">
+            <div className="text-xl font-playfair font-bold text-[var(--color-gold)]">
+              {displayPrice}
+            </div>
+            <CompareToggle productId={product.id} />
           </div>
           <Link 
             href={`/products/${product.id}`}
@@ -67,6 +116,53 @@ function ProductCard({ product }: { product: Product }) {
             View Details
           </Link>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function CompareBar() {
+  const [compareList, setCompareList] = useState<string[]>([]);
+
+  useEffect(() => {
+    const list = JSON.parse(localStorage.getItem("sc_compare_list") || "[]");
+    setCompareList(list);
+
+    const handleUpdate = () => {
+      const currentList = JSON.parse(localStorage.getItem("sc_compare_list") || "[]");
+      setCompareList(currentList);
+    };
+    window.addEventListener("sc_compare_changed", handleUpdate);
+    return () => window.removeEventListener("sc_compare_changed", handleUpdate);
+  }, []);
+
+  const handleClear = () => {
+    localStorage.removeItem("sc_compare_list");
+    window.dispatchEvent(new Event("sc_compare_changed"));
+  };
+
+  if (compareList.length === 0) return null;
+
+  return (
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#1A1A1A]/90 border border-[var(--color-gold)]/40 px-6 py-4 rounded-xl shadow-2xl flex items-center gap-6 max-w-md w-full backdrop-blur-md">
+      <div className="flex-1">
+        <h4 className="text-xs font-inter font-bold uppercase tracking-wider text-white">Compare Products</h4>
+        <p className="text-[10px] text-gray-400 font-source-sans">{compareList.length} of 3 selected</p>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <button
+          onClick={handleClear}
+          className="text-[10px] font-inter font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-colors"
+        >
+          Clear All
+        </button>
+        <Link
+          href="/compare"
+          className="px-4 py-2 bg-[var(--color-gold)] text-black text-xs font-inter font-bold uppercase tracking-wider hover:bg-white transition-all rounded"
+        >
+          Compare Now
+        </Link>
       </div>
     </div>
   );
@@ -295,18 +391,22 @@ function ProductsContent() {
           </div>
         </div>
       </div>
+      <CompareBar />
     </div>
   );
 }
 
 export default function ProductsPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-[#121212] flex justify-center items-center">
-        <div className="w-12 h-12 border-4 border-gray-800 border-t-[var(--color-gold)] rounded-full animate-spin"></div>
-      </div>
-    }>
-      <ProductsContent />
-    </Suspense>
+    <div>
+      <Suspense fallback={
+        <div className="min-h-screen bg-[#121212] flex justify-center items-center">
+          <div className="w-12 h-12 border-4 border-gray-800 border-t-[var(--color-gold)] rounded-full animate-spin"></div>
+        </div>
+      }>
+        <ProductsContent />
+      </Suspense>
+    </div>
   );
 }
+

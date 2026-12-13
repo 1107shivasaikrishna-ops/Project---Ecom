@@ -24,7 +24,7 @@ const team = [
     name: "Shiva Sai Krishna",
     position: "Chief Technology Officer",
     experience: "10+ Years in Network Engineering",
-    bio: "Architecting zero-downtime networks and leading our advanced surveillance and data recovery divisions.",
+    bio: "Architecting zero-downtime networks and leading our advanced surveillance and data security divisions.",
     image: "/images/team-shiva.jpg",
   },
   {

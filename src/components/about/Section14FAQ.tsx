@@ -8,7 +8,7 @@ import ScrollReveal from "@/shared/components/ui/ScrollReveal";
 const faqs = [
   {
     question: "What specific IT services do you provide for enterprises?",
-    answer: "We provide end-to-end IT infrastructure solutions, including bulk high-performance hardware procurement (pcs/servers), secure networking design, biometric access control, comprehensive CCTV surveillance, and specialized forensic data recovery.",
+    answer: "We provide end-to-end IT infrastructure solutions, including bulk high-performance hardware procurement (pcs/servers), secure networking design, biometric access control, comprehensive CCTV surveillance, and specialized enterprise data security.",
   },
   {
     question: "Do you offer warranties on the hardware you sell?",

@@ -5,34 +5,10 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
-const posts = [
-  {
-    id: 1,
-    title: "The Future of Enterprise Workstations",
-    category: "Technology",
-    date: "October 12, 2026",
-    image: "https://images.unsplash.com/photo-1542393545-10f5cde2c810?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    excerpt: "Exploring the shift towards AI-powered computational rigs and what it means for creative professionals.",
-  },
-  {
-    id: 2,
-    title: "Securing Modern Infrastructure",
-    category: "Networking",
-    date: "September 28, 2026",
-    image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    excerpt: "Best practices for implementing zero-trust network architectures in a hybrid work environment.",
-  },
-  {
-    id: 3,
-    title: "Maximizing ROI with AMC Contracts",
-    category: "Business",
-    date: "September 15, 2026",
-    image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    excerpt: "Why preventative maintenance is the ultimate strategy for reducing technological downtime.",
-  }
-];
+import { blogPosts } from "@/data/blogPosts";
 
 export default function Section13Insights() {
+  const posts = blogPosts.slice(0, 3);
   return (
     <section className="py-24 relative overflow-hidden bg-[#0A0A0A] border-b border-white/5">
       {/* Background Image */}

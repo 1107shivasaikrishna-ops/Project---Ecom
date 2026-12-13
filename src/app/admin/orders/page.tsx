@@ -18,6 +18,23 @@ export default function OrdersPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const supabase = createClient();
 
+  const handleAcceptPayment = async (orderId: string) => {
+    // Update order status in Supabase
+    const { error } = await supabase
+      .from("orders")
+      .update({ status: "Processing" })
+      .eq("id", orderId);
+      
+    if (error) {
+      alert("Failed to update order status.");
+      console.error(error);
+      return;
+    }
+    
+    // Update local state
+    setOrders(prev => prev.map(o => o.id === orderId ? { ...o, orderStatus: "Processing" } : o));
+  };
+
   useEffect(() => {
     async function fetchOrders() {
       const { data: dbProducts } = await supabase.from("products").select("id, name");
@@ -44,23 +61,6 @@ export default function OrdersPage() {
     fetchOrders();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const handleAcceptPayment = async (orderId: string) => {
-    // Update order status in Supabase
-    const { error } = await supabase
-      .from("orders")
-      .update({ status: "Processing" })
-      .eq("id", orderId);
-      
-    if (error) {
-      alert("Failed to update order status.");
-      console.error(error);
-      return;
-    }
-    
-    // Update local state
-    setOrders(prev => prev.map(o => o.id === orderId ? { ...o, orderStatus: "Processing" } : o));
-  };
 
   const handleStatusChange = async (orderId: string, newStatus: Order["orderStatus"]) => {
     // Update order status in Supabase
@@ -190,6 +190,22 @@ export default function OrdersPage() {
                           <CheckCircle className="w-3 h-3" /> Accept
                         </button>
                       )}
+                      <a 
+                        href={`/api/orders/${order.id}/invoice`}
+                        target="_blank"
+                        className="w-8 h-8 rounded-md inline-flex items-center justify-center bg-blue-500/10 text-blue-500 hover:bg-blue-500 hover:text-white transition-colors"
+                        title="Download GST Invoice"
+                      >
+                        <FileText className="w-4 h-4" />
+                      </a>
+                      <a 
+                        href={`/api/orders/${order.id}/shipping-label`}
+                        target="_blank"
+                        className="w-8 h-8 rounded-md inline-flex items-center justify-center bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white transition-colors"
+                        title="Download Shipping Label"
+                      >
+                        <Package className="w-4 h-4" />
+                      </a>
                       <button 
                         onClick={() => { setSelectedOrder(order); setIsModalOpen(true); }}
                         className="w-8 h-8 rounded-md inline-flex items-center justify-center bg-gray-100 dark:bg-[#1F2023] text-gray-500 dark:text-[#A1A1AA] hover:text-gray-900 dark:text-white transition-colors"
@@ -232,6 +248,22 @@ export default function OrdersPage() {
                 <div>
                   <h2 className="text-lg font-bold text-gray-900 dark:text-white">Order Details</h2>
                   <p className="text-sm text-gray-500 dark:text-[#A1A1AA] mt-1">#{selectedOrder.id.substring(0, 8).toUpperCase()} • {selectedOrder.customer.name}</p>
+                  <div className="flex gap-2 mt-2">
+                    <a
+                      href={`/api/orders/${selectedOrder.id}/invoice`}
+                      target="_blank"
+                      className="px-2.5 py-1 bg-blue-500/10 text-blue-500 hover:bg-blue-500 hover:text-white rounded-md text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 transition-all"
+                    >
+                      <FileText className="w-3.5 h-3.5" /> GST Invoice
+                    </a>
+                    <a
+                      href={`/api/orders/${selectedOrder.id}/shipping-label`}
+                      target="_blank"
+                      className="px-2.5 py-1 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white rounded-md text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 transition-all"
+                    >
+                      <Package className="w-3.5 h-3.5" /> Shipping Label
+                    </a>
+                  </div>
                 </div>
                 <button onClick={() => setIsModalOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-[#1F2023] text-gray-500 dark:text-[#A1A1AA] hover:text-gray-900 dark:text-white transition-colors">
                   <X className="w-4 h-4" />

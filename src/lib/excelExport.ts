@@ -16,7 +16,7 @@ export function exportOrdersToExcel(orders: ExportOrder[]): Buffer {
   const ws = XLSX.utils.json_to_sheet(
     orders.map((o) => {
       let customerName = "Website Customer";
-      const details = o.delivery_address || ""; // eslint-disable-line prefer-const
+      const details = o.delivery_address || "";  
       let phone = "Not Provided";
       let productsOrdered = "No items found";
       

@@ -89,6 +89,8 @@ export const metadata: Metadata = {
 };
 
 import { CartProvider } from "@/context/CartContext";
+import AnalyticsProvider from "@/components/providers/AnalyticsProvider";
+import CookieBanner from "@/components/layout/CookieBanner";
 
 export default function RootLayout({
   children,
@@ -101,64 +103,67 @@ export default function RootLayout({
         className="flex flex-col font-sans w-full bg-[#121212] text-white"
         suppressHydrationWarning
       >
-        {/* LocalBusiness JSON-LD for Google Search, Maps & Knowledge Panel */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "ComputerStore",
-              "name": "Srinivasa Computers",
-              "image": "https://srinivasa-computers.com/images/store-front.jpg",
-              "url": "https://srinivasa-computers.com",
-              "telephone": "+91-8500027924",
-              "email": "banswadashivasaikrishna@gmail.com",
-              "description": "Premium laptops, pcs, printers, CCTV cameras, currency counters, and custom gaming PCs in Nizamabad. No. 1 cash handling products dealer in Telangana.",
-              "address": {
-                "@type": "PostalAddress",
-                "streetAddress": "Pragati Nagar",
-                "addressLocality": "Nizamabad",
-                "addressRegion": "Telangana",
-                "postalCode": "503003",
-                "addressCountry": "IN"
-              },
-              "geo": {
-                "@type": "GeoCoordinates",
-                "latitude": 18.6725,
-                "longitude": 78.0940
-              },
-              "openingHoursSpecification": [
-                {
-                  "@type": "OpeningHoursSpecification",
-                  "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
-                  "opens": "10:00",
-                  "closes": "21:00"
-                }
-              ],
-              "priceRange": "₹₹",
-              "sameAs": [],
-              "hasOfferCatalog": {
-                "@type": "OfferCatalog",
-                "name": "Srinivasa Computers Product Catalog",
-                "itemListElement": [
-                  { "@type": "OfferCatalog", "name": "Laptops" },
-                  { "@type": "OfferCatalog", "name": "PCs" },
-                  { "@type": "OfferCatalog", "name": "Printers" },
-                  { "@type": "OfferCatalog", "name": "CCTV Cameras" },
-                  { "@type": "OfferCatalog", "name": "Currency Counters" },
-                  { "@type": "OfferCatalog", "name": "Custom Gaming PCs" },
-                  { "@type": "OfferCatalog", "name": "Networking Equipment" }
-                ]
-              }
-            })
-          }}
-        />
-        <CartProvider>
-          <div className="relative flex flex-col min-h-screen w-full overflow-x-clip">
-            <Navbar />
-            <main className="flex-grow flex flex-col">{children}</main>
-            <Footer />
-            <Chatbot />
+        <CartProvider key="cart-provider">
+          <div key="main-wrapper" className="relative flex flex-col min-h-screen w-full overflow-x-clip">
+            {/* LocalBusiness JSON-LD for Google Search, Maps & Knowledge Panel */}
+            <script
+              key="json-ld"
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify({
+                  "@context": "https://schema.org",
+                  "@type": "ComputerStore",
+                  "name": "Srinivasa Computers",
+                  "image": "https://srinivasa-computers.com/images/store-front.jpg",
+                  "url": "https://srinivasa-computers.com",
+                  "telephone": "+91-8500027924",
+                  "email": "banswadashivasaikrishna@gmail.com",
+                  "description": "Premium laptops, pcs, printers, CCTV cameras, currency counters, and custom gaming PCs in Nizamabad. No. 1 cash handling products dealer in Telangana.",
+                  "address": {
+                    "@type": "PostalAddress",
+                    "streetAddress": "Pragati Nagar",
+                    "addressLocality": "Nizamabad",
+                    "addressRegion": "Telangana",
+                    "postalCode": "503003",
+                    "addressCountry": "IN"
+                  },
+                  "geo": {
+                    "@type": "GeoCoordinates",
+                    "latitude": 18.6725,
+                    "longitude": 78.0940
+                  },
+                  "openingHoursSpecification": [
+                    {
+                      "@type": "OpeningHoursSpecification",
+                      "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+                      "opens": "10:00",
+                      "closes": "21:00"
+                    }
+                  ],
+                  "priceRange": "₹₹",
+                  "sameAs": [],
+                  "hasOfferCatalog": {
+                    "@type": "OfferCatalog",
+                    "name": "Srinivasa Computers Product Catalog",
+                    "itemListElement": [
+                      { "@type": "OfferCatalog", "name": "Laptops" },
+                      { "@type": "OfferCatalog", "name": "PCs" },
+                      { "@type": "OfferCatalog", "name": "Printers" },
+                      { "@type": "OfferCatalog", "name": "CCTV Cameras" },
+                      { "@type": "OfferCatalog", "name": "Currency Counters" },
+                      { "@type": "OfferCatalog", "name": "Custom Gaming PCs" },
+                      { "@type": "OfferCatalog", "name": "Networking Equipment" }
+                    ]
+                  }
+                })
+              }}
+            />
+            <AnalyticsProvider key="analytics-provider" />
+            <Navbar key="navbar" />
+            <main key="main-content" className="flex-grow flex flex-col">{children}</main>
+            <Footer key="footer" />
+            <Chatbot key="chatbot" />
+            <CookieBanner key="cookie-banner" />
           </div>
         </CartProvider>
       </body>

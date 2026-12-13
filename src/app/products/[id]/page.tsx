@@ -163,12 +163,12 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
   };
 
   return (
-    <>
+    <div style={{ display: 'contents' }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <ProductClient product={product} relatedProducts={relatedProducts} bgImage={bgImage} />
-    </>
+    </div>
   );
 }

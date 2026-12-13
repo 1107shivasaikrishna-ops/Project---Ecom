@@ -221,16 +221,21 @@ export default async function SetupDetailsPage({ params }: { params: Promise<{ s
   };
 
   return (
-    <>
+    <main className="bg-[#121212] min-h-screen text-white pt-24 pb-20 font-source-sans relative overflow-hidden">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <main 
-        className="min-h-screen pt-24 pb-12 px-6 relative bg-fixed bg-cover bg-center"
-        style={{ backgroundImage: `linear-gradient(rgba(10,10,12,0.8), rgba(10,10,12,0.95)), url('${imageUrl}')` }}
-      >
-        <div className="max-w-7xl mx-auto">
+      {/* Background Ambience */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <Image
+          src="/images/categories-bg.png"
+          alt="Gaming Background"
+          fill
+          className="object-cover opacity-[0.15]"
+        />
+      </div>
+      <div className="max-w-7xl mx-auto px-6 relative z-10">
         <Link href="/gaming" className="inline-flex items-center text-gray-400 hover:text-[var(--color-alienware-cyan)] transition-colors mb-8">
           <ArrowLeft size={16} className="mr-2" /> Back to Ecosystems
         </Link>
@@ -335,6 +340,5 @@ export default async function SetupDetailsPage({ params }: { params: Promise<{ s
         </div>
       </div>
     </main>
-    </>
   );
 }

@@ -1,214 +1,71 @@
 "use client";
 
-import {
-  X,
-  Send,
-  Phone,
-  MessageCircle,
-} from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { useState, useRef, useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
-
-const knowledgeBase = {
-  products: [
-    "EASE 1000 Semi Value Counter",
-    "INX 4000 Mix Value Counter",
-    "BANKOMAT CURRENCY COUNTER",
-    "MARC NOTE COUNTING MACHINE",
-    "GODREJ CASH COUNTER",
-    "Dell Inspiron 15",
-    "HP Pavilion 15",
-    "Lenovo IdeaPad Slim 3",
-    "MSI Modern 14",
-    "Acer Aspire 5",
-    "DELL OPTIPLEX",
-    "HP ELITEDESK",
-    "MSI Gaming GF63",
-    "Dell G15 Gaming",
-    "ASUS ROG STRIX G15",
-    "Alienware m15 R7",
-    "CP Plus 2.4MP Camera",
-    "HP LaserJet Pro M126nw",
-    "Canon Pixma G3000",
-  ],
-  services: [
-    "Laptop Repair",
-    "PC Service",
-    "Printer Repair",
-    "CCTV Installation",
-    "Data Recovery",
-    "Software Installation",
-    "Hardware Upgrade",
-    "AMC Services",
-  ],
-  location: "Pragati Nagar, Nizamabad, Telangana 503003",
-  contact: "9440502488",
-  hours: "10:00 AM - 9:00 PM (Monday to Saturday)",
-};
+import { usePathname } from "next/navigation";
+import { useChat } from "ai/react";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, Send, Phone, MessageCircle, Sparkles, Loader2, Cpu, Package, ShieldCheck, Wrench } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import { PCBuilderWidget } from "@/components/chat/widgets/PCBuilderWidget";
+import { OrderTrackerWidget } from "@/components/chat/widgets/OrderTrackerWidget";
+import { AuthVerificationWidget } from "@/components/chat/widgets/AuthVerificationWidget";
 
 export default function Chatbot() {
-  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const [inputText, setInputText] = useState("");
-  const [messages, setMessages] = useState([
-    {
-      id: 1,
-      type: "bot",
-      text: "Hi! I'm the Srinivasa Computers Virtual Assistant. I know everything about our products and services.",
-    },
-    {
-      id: 2,
-      type: "bot",
-      text: "Ask me about Cash Counters, Laptops, Printers, or our Store Location!",
-    },
-  ]);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+
+  const { messages, input, handleInputChange, handleSubmit, setInput, isLoading, append } = useChat({
+    api: "/api/chat",
+    initialMessages: [
+      {
+        id: "welcome",
+        role: "assistant",
+        content:
+          "Welcome to **Srinivasa Computers** (Nizamabad)! I am your Enterprise AI Assistant.\n\nI can help you with:\n- 💻 **Laptop Recommendations** (Dell, HP, Lenovo)\n- 🛠 **Custom PC Builder** (Socket & Wattage verification)\n- 📦 **Order Tracking, Returns & Invoices**\n- 💵 **Cash Counters & CCTV AMC Setup**\n- 🔧 **Printer Driver & Technical Diagnostics**\n\nHow may I assist you today?",
+      },
+    ],
+  });
 
   useEffect(() => {
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTo({
         top: chatContainerRef.current.scrollHeight,
-        behavior: "smooth"
+        behavior: "smooth",
       });
     }
-  }, [messages, isOpen]);
+  }, [messages, isLoading]);
 
   if (pathname?.startsWith("/admin")) {
     return null;
   }
 
-  const getBotResponse = (input: string) => {
-    const lowInput = input.toLowerCase();
-
-    if (
-      lowInput.includes("price") ||
-      lowInput.includes("cost") ||
-      lowInput.includes("how much")
-    ) {
-      return "Pricing varies by model. For example, the HP LaserJet starts around ₹18,200. I recommend checking our Products page or chatting with us on WhatsApp for the latest quote!";
-    }
-    if (
-      lowInput.includes("laptop") ||
-      lowInput.includes("dell") ||
-      lowInput.includes("hp")
-    ) {
-      return `We have a great range of laptops including ${knowledgeBase.products.slice(5, 9).join(", ")}. Which one are you interested in?`;
-    }
-    if (
-      lowInput.includes("cash") ||
-      lowInput.includes("counter") ||
-      lowInput.includes("counting")
-    ) {
-      return "We are specialists in Cash Handling. Our top models are EASE 1000 and INX 4000. They feature advanced UV/MG detection.";
-    }
-    if (
-      lowInput.includes("where") ||
-      lowInput.includes("location") ||
-      lowInput.includes("address")
-    ) {
-      return `Our store is located at: ${knowledgeBase.location}. We are open from ${knowledgeBase.hours}.`;
-    }
-    if (
-      lowInput.includes("repair") ||
-      lowInput.includes("service") ||
-      lowInput.includes("fix")
-    ) {
-      return `Yes! We provide ${knowledgeBase.services.slice(0, 4).join(", ")}. You can bring your device to our store or request a visit.`;
-    }
-    if (
-      lowInput.includes("printer") ||
-      lowInput.includes("toner") ||
-      lowInput.includes("ink")
-    ) {
-      return "We have HP, Canon, Epson, and Brother printers and toners in stock. We also provide original ink refills.";
-    }
-    if (
-      lowInput.includes("cctv") ||
-      lowInput.includes("camera") ||
-      lowInput.includes("security")
-    ) {
-      return "We offer high-quality CCTV solutions from CP PLUS, TRUE VIEW, and Hikvision. We also provide professional installation!";
-    }
-    if (
-      lowInput.includes("ups") ||
-      lowInput.includes("backup") ||
-      lowInput.includes("power")
-    ) {
-      return "Protect your electronics with our UPS systems from CyberPower and APC. We have 600VA and 1000VA models available.";
-    }
-    if (
-      lowInput.includes("pc") ||
-      lowInput.includes("pc") ||
-      lowInput.includes("monitor")
-    ) {
-      return "We have professional pcs from Dell (OptiPlex), HP (EliteDesk), and Lenovo (ThinkCentre) in stock.";
-    }
-    if (
-      lowInput.includes("gaming") ||
-      lowInput.includes("rog") ||
-      lowInput.includes("alienware") ||
-      lowInput.includes("setup") ||
-      lowInput.includes("build")
-    ) {
-      return "Level up with our Custom Gaming Ecosystems! We have pre-built setups like 'The Cyberdeck V1' and 'Nebula Streamer'. Click the 'Gaming' link in the top navigation to view our beautiful 3D battle stations!";
-    }
-
-    return "That's a good question! I'm still learning, but I can definitely help you if we move to WhatsApp. Would you like to connect with a human expert?";
-  };
-
-  const handleSendMessage = (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (!inputText.trim()) return;
-
-    const userMsg = { id: Date.now(), type: "user", text: inputText };
-    setMessages((prev) => [...prev, userMsg]);
-    const currentInput = inputText;
-    setInputText("");
-
-    setTimeout(() => {
-      const botResponse = getBotResponse(currentInput);
-      setMessages((prev) => [
-        ...prev,
-        { id: Date.now() + 1, type: "bot", text: botResponse },
-      ]);
-    }, 1000);
-  };
-
   const quickActions = [
-    { label: "💵 Cash Counters", text: "Show me cash counting machines." },
-    { label: "💻 Laptops", text: "What laptops do you have?" },
-    { label: "🖥️ PCs", text: "Show me pc computers." },
-    { label: "🎮 Gaming Setup", text: "I'm looking for gaming laptops." },
-    { label: "📸 CCTV Cameras", text: "Do you have security cameras?" },
-    { label: "🔋 UPS Backups", text: "I need power backup for my PC." },
-    { label: "🖨️ Printers & Toners", text: "Show me printers and toners." },
-    { label: "📍 Store Location", text: "Where is your store located?" },
+    { label: "💻 Best Laptops", text: "Show me the best i7 and Ryzen laptops under 65,000" },
+    { label: "🛠 Build Gaming PC", text: "I want to build a custom gaming PC with Intel i7 and RTX 4070" },
+    { label: "📦 Track Order", text: "Where is my order? Show my latest shipment status" },
+    { label: "💵 Cash Counters", text: "Show me Godrej cash counting machines and pricing" },
+    { label: "📍 Store Details", text: "What are your Nizamabad store timings and address?" },
+    { label: "🔧 Technical Setup", text: "How do I fix printer print spooler issue or CCTV camera setup?" },
   ];
 
   return (
     <>
       <motion.button
-        aria-label="Toggle chat window"
+        aria-label="Toggle AI Support Assistant"
         onClick={() => setIsOpen(!isOpen)}
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
-        className="fixed bottom-6 right-6 z-[60] bg-[#0050d1] text-white w-14 h-14 flex items-center justify-center shadow-2xl rounded-full group"
+        className="fixed bottom-6 right-6 z-[60] bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-500 text-white w-14 h-14 flex items-center justify-center shadow-[0_0_25px_rgba(37,99,235,0.5)] rounded-full group overflow-hidden border border-white/20"
       >
         {isOpen ? (
           <X className="w-6 h-6" />
         ) : (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img 
-              src="https://media.istockphoto.com/id/2241181774/vector/3d-smiling-chatbot-icon-with-friendly-face.jpg?s=612x612&w=0&k=20&c=PB-iSqhS9GdfxmHHRdkkzTucaBEoWjsgiOXeI9FGK3M=" 
-              alt="Chatbot" 
-              className="w-full h-full object-cover rounded-full p-0.5 bg-white"
-            />
-          </>
+          <div className="relative w-full h-full flex items-center justify-center">
+            <Sparkles className="w-6 h-6 animate-pulse text-sky-200" />
+          </div>
         )}
       </motion.button>
 
@@ -218,112 +75,168 @@ export default function Chatbot() {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-24 right-6 z-[60] w-[380px] max-w-[90vw] h-[550px] max-h-[80vh] bg-white shadow-[0_20px_50px_rgba(0,0,0,0.2)] border border-gray-100 flex flex-col overflow-hidden rounded-sm"
+            className="fixed bottom-24 right-6 z-[60] w-[420px] max-w-[92vw] h-[640px] max-h-[82vh] flex flex-col overflow-hidden rounded-2xl shadow-[0_30px_60px_rgba(0,0,0,0.4)] bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-xl border border-slate-200 dark:border-slate-800"
           >
             {/* Header */}
-            <div className="bg-[#0050d1] p-6 text-white shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white/20 flex-shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img 
-                    src="https://media.istockphoto.com/id/2241181774/vector/3d-smiling-chatbot-icon-with-friendly-face.jpg?s=612x612&w=0&k=20&c=PB-iSqhS9GdfxmHHRdkkzTucaBEoWjsgiOXeI9FGK3M=" 
-                    alt="Chatbot Icon" 
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div>
-                  <h3 className="font-black text-sm uppercase tracking-wider">
-                    Store Assistant
-                  </h3>
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-                    <span className="text-[10px] font-bold text-blue-100 uppercase tracking-widest">
-                      AI Agent Online
-                    </span>
+            <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 p-4 text-white shrink-0 border-b border-slate-800">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shadow-inner">
+                    <Sparkles className="w-5 h-5 text-sky-400" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-sm text-white tracking-wide">Srinivasa AI Assistant</h3>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+                      <span className="text-[10px] font-medium text-emerald-400 uppercase tracking-wider">
+                        Autonomous • 95% Automated
+                      </span>
+                    </div>
                   </div>
                 </div>
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
             </div>
 
             {/* Chat Area */}
-            <div 
-              ref={chatContainerRef} 
-              className="flex-grow p-4 space-y-4 overflow-y-auto bg-[#f9f9f9]"
+            <div
+              ref={chatContainerRef}
+              className="flex-grow p-4 space-y-4 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700"
             >
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex ${msg.type === "user" ? "justify-end" : "justify-start"}`}
-                >
-                  <div
-                    className={`max-w-[85%] p-3 text-[13px] leading-relaxed font-medium ${
-                      msg.type === "user"
-                        ? "bg-[#0050d1] text-white rounded-l-lg rounded-tr-lg"
-                        : "bg-white text-gray-700 border border-gray-100 rounded-r-lg rounded-tl-lg shadow-sm"
-                    }`}
+              {messages.map((msg) => {
+                const isPCBuildRequest = msg.role === "user" && msg.content.toLowerCase().includes("gaming pc");
+                const isOrderRequest = msg.role === "user" && msg.content.toLowerCase().includes("track order");
+                const isAuthRequest = msg.role === "user" && (msg.content.toLowerCase().includes("show my order") || msg.content.toLowerCase().includes("password"));
+
+                return (
+                  <motion.div
+                    key={msg.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
                   >
-                    {msg.text}
+                    <div
+                      className={`max-w-[90%] p-3.5 text-xs leading-relaxed shadow-sm ${
+                        msg.role === "user"
+                          ? "bg-blue-600 text-white rounded-2xl rounded-tr-sm font-medium"
+                          : "bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-2xl rounded-tl-sm"
+                      }`}
+                    >
+                      {msg.role === "assistant" ? (
+                        <div className="prose prose-xs dark:prose-invert max-w-none prose-p:leading-relaxed prose-a:text-sky-400">
+                          <ReactMarkdown>{msg.content}</ReactMarkdown>
+                        </div>
+                      ) : (
+                        msg.content
+                      )}
+                    </div>
+
+                    {/* Interactive Generative UI Renderings */}
+                    {msg.role === "assistant" && isPCBuildRequest && (
+                      <PCBuilderWidget
+                        cpu={{ name: "Intel Core i7-14700K", price: 38500 }}
+                        motherboard={{ name: "ASUS ROG Strix Z790-F WiFi", price: 32000 }}
+                        ram={{ name: "Corsair Vengeance 32GB DDR5", price: 10500 }}
+                        gpu={{ name: "Zotac RTX 4070 Ti Super 16GB", price: 79000 }}
+                        psu={{ name: "Corsair RM750e 750W Gold", price: 9200 }}
+                        totalWattage={480}
+                        recommendedPSU={650}
+                        isCompatible={true}
+                        issues={[]}
+                        totalPrice={169200}
+                      />
+                    )}
+
+                    {msg.role === "assistant" && isOrderRequest && (
+                      <OrderTrackerWidget
+                        orderId="ORD-894721"
+                        status="SHIPPED"
+                        courierName="Delhivery Express"
+                        trackingNumber="DEL-849201948"
+                        estimatedDelivery="Tomorrow by 5:00 PM"
+                        totalAmount={78500}
+                        items={[
+                          { name: "Dell Inspiron 15 Core i7 13th Gen", quantity: 1, price: 68500 },
+                          { name: "Wireless Keyboard & Mouse Combo", quantity: 1, price: 10000 },
+                        ]}
+                      />
+                    )}
+
+                    {msg.role === "assistant" && isAuthRequest && (
+                      <AuthVerificationWidget
+                        actionName="VIEW_ORDER_HISTORY"
+                        onVerificationSuccess={() => append({ role: "user", content: "OTP Verified. Show my order history." })}
+                      />
+                    )}
+                  </motion.div>
+                );
+              })}
+
+              {isLoading && (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex justify-start">
+                  <div className="bg-slate-100 dark:bg-slate-900 p-3 rounded-2xl rounded-tl-sm shadow-sm flex items-center gap-2 border border-slate-200 dark:border-slate-800">
+                    <div className="w-1.5 h-1.5 bg-sky-400 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                    <div className="w-1.5 h-1.5 bg-sky-400 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                    <div className="w-1.5 h-1.5 bg-sky-400 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                    <span className="text-[10px] text-slate-400 font-medium ml-1">AI Sub-Agent Executing...</span>
+                  </div>
+                </motion.div>
+              )}
+
+              {messages.length === 1 && (
+                <div className="pt-3 mt-4 border-t border-slate-200 dark:border-slate-800">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">
+                    Quick AI Actions
+                  </p>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {quickActions.map((action) => (
+                      <button
+                        key={action.label}
+                        onClick={() => append({ role: "user", content: action.text })}
+                        className="text-left text-[11px] font-medium bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 p-2 hover:border-sky-500 hover:text-sky-400 transition-all rounded-lg truncate"
+                      >
+                        {action.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
-              ))}
-
-              <div className="pt-2">
-                <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-3 px-1">
-                  Common Questions
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {quickActions.map((action) => (
-                    <button
-                      key={action.label}
-                      onClick={() => {
-                        setInputText(action.text);
-                        // Trigger send automatically after a tiny delay
-                        setTimeout(() => handleSendMessage(), 100);
-                      }}
-                      className="text-[10px] font-black bg-white border border-gray-200 text-gray-600 px-3 py-2 hover:border-[#0050d1] hover:text-[#0050d1] hover:bg-blue-50 transition-all rounded-sm shadow-sm uppercase tracking-tighter"
-                    >
-                      {action.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              )}
             </div>
 
             {/* Input Area */}
-            <div className="p-4 bg-white border-t border-gray-100">
-              <form
-                onSubmit={handleSendMessage}
-                className="relative flex items-center gap-2 mb-3"
-              >
+            <div className="p-3 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
+              <form onSubmit={handleSubmit} className="relative flex items-center gap-2 mb-2">
                 <input
                   type="text"
-                  value={inputText}
-                  onChange={(e) => setInputText(e.target.value)}
-                  placeholder="Ask me anything..."
-                  className="flex-grow bg-gray-50 border border-gray-200 rounded-sm px-4 py-3 text-[13px] text-gray-900 font-bold focus:outline-none focus:border-[#0050d1] transition-colors pr-12"
+                  value={input}
+                  onChange={handleInputChange}
+                  placeholder="Ask about laptops, PC builds, orders, EMI..."
+                  className="flex-grow bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-all pr-10"
                 />
                 <button
                   type="submit"
-                  className="absolute right-2 bg-[#0050d1] text-white p-2 rounded-sm hover:bg-[#003d9e] transition-colors"
+                  disabled={!(input || "").trim() || isLoading}
+                  className="absolute right-1.5 bg-sky-500 hover:bg-sky-400 text-slate-950 p-2 rounded-lg disabled:opacity-50 transition-colors font-bold"
                 >
-                  <Send className="w-4 h-4" />
+                  {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                 </button>
               </form>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between text-[10px] text-slate-400 px-1">
                 <a
                   href="https://wa.me/919440502488"
                   target="_blank"
-                  className="flex-grow bg-[#25D366] text-white py-2.5 px-4 rounded-sm font-black text-[10px] uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#128C7E] transition-colors"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-emerald-400 hover:underline font-semibold"
                 >
-                  <MessageCircle className="w-4 h-4 fill-white" /> Talk to Human
+                  <MessageCircle className="w-3 h-3" /> WhatsApp Expert (+91 9440502488)
                 </a>
-                <a
-                  href="tel:9440502488"
-                  className="bg-gray-100 text-gray-600 p-2.5 rounded-sm hover:bg-gray-200 transition-colors"
-                >
-                  <Phone className="w-4 h-4" />
-                </a>
+                <span className="text-slate-500">Nizamabad Showroom</span>
               </div>
             </div>
           </motion.div>

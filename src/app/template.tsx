@@ -4,16 +4,18 @@ import { m, LazyMotion, domAnimation } from "framer-motion";
 
 export default function Template({ children }: { children: React.ReactNode }) {
   return (
-    <LazyMotion features={domAnimation}>
-      <m.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -15 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="flex flex-col min-h-screen w-full"
-      >
-        {children}
-      </m.div>
-    </LazyMotion>
+    <div className="contents">
+      <LazyMotion features={domAnimation}>
+        <m.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -15 }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
+          className="flex flex-col min-h-screen w-full"
+        >
+          {children}
+        </m.div>
+      </LazyMotion>
+    </div>
   );
 }

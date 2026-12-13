@@ -47,12 +47,11 @@ export default function Home() {
   };
 
   return (
-    <>
+    <div className="bg-[var(--surface-a)] text-white min-h-screen relative">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-      <div className="bg-[var(--surface-a)] text-white min-h-screen relative">
       <Section1Hero />
       <Section2TrustBar />
       <Section3FeaturedProducts />
@@ -67,7 +66,6 @@ export default function Home() {
       <Section12FAQ />
       <Section13Insights />
       <Section14CTA />
-      </div>
-    </>
+    </div>
   );
 }

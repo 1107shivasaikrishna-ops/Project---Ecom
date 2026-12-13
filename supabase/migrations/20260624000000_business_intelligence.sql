@@ -1,6 +1,13 @@
 -- Migration: Enterprise BI Schema & Data Restructuring
 -- Note: This establishes the relational structure for the Enterprise BI upgrade.
 
+-- Ensure existing tables have the required columns
+ALTER TABLE public.order_items ADD COLUMN IF NOT EXISTS product_name text;
+ALTER TABLE public.order_items ADD COLUMN IF NOT EXISTS subtotal numeric(10,2);
+ALTER TABLE public.customers ADD COLUMN IF NOT EXISTS total_spent numeric(10,2) DEFAULT 0;
+ALTER TABLE public.customers ADD COLUMN IF NOT EXISTS order_count integer DEFAULT 0;
+ALTER TABLE public.customers ADD COLUMN IF NOT EXISTS last_active_at timestamp with time zone DEFAULT timezone('utc'::text, now());
+
 -- ==========================================
 -- 1. ORDERS DOMAIN
 -- ==========================================
@@ -105,7 +112,7 @@ SELECT
   COALESCE(SUM(oi.quantity), 0) as total_sold,
   COALESCE(SUM(oi.subtotal), 0) as total_revenue
 FROM public.products p
-LEFT JOIN public.order_items oi ON p.id = oi.product_id
+LEFT JOIN public.order_items oi ON p.id::text = oi.product_id
 GROUP BY p.id, p.name, p.category;
 
 -- C. customer_summary

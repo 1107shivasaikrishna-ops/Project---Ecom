@@ -16,10 +16,6 @@ export default function AdminGamingSetupsPage() {
   const [formData, setFormData] = useState<any>({});
   const supabase = createClient();
 
-  useEffect(() => {
-    fetchSetups();
-  }, []);
-
   const fetchSetups = async () => {
     setIsLoading(true);
     const { data, error } = await supabase
@@ -35,6 +31,10 @@ export default function AdminGamingSetupsPage() {
     }
     setIsLoading(false);
   };
+
+  useEffect(() => {
+    fetchSetups();
+  }, []);
 
   const filteredSetups = setups.filter(s => 
     s.name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -196,7 +196,7 @@ export default function AdminGamingSetupsPage() {
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-[#A1A1AA]">
                     <Monitor className="w-12 h-12 mx-auto mb-3 opacity-20" />
-                    <p>No gaming setups found matching "{searchTerm}"</p>
+                    <p>No gaming setups found matching &quot;{searchTerm}&quot;</p>
                   </td>
                 </tr>
               )}

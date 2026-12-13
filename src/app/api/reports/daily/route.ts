@@ -42,13 +42,13 @@ export async function GET(request: Request) {
       
       const productMap = new Map();
       if (productsData) {
-        productsData.forEach(p => {
+        productsData.forEach((p: any) => {
           productMap.set(p.id, p.name);
         });
       }
 
       // Map products to items
-      const itemsWithProducts = orderItems.map(item => {
+      const itemsWithProducts = orderItems.map((item: any) => {
         const name = productMap.get(item.product_id) || "Unknown Product";
         return {
           ...item,
@@ -57,8 +57,8 @@ export async function GET(request: Request) {
       });
       
       // Attach items to orders
-      finalOrders = finalOrders.map(order => {
-        const itemsForOrder = itemsWithProducts.filter(i => i.order_id === order.id);
+      finalOrders = finalOrders.map((order: any) => {
+        const itemsForOrder = itemsWithProducts.filter((i: any) => i.order_id === order.id);
         return {
           ...order,
           order_items: itemsForOrder

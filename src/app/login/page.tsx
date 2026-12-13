@@ -12,6 +12,9 @@ function LoginContent() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [isCorporate, setIsCorporate] = useState(false);
+  const [companyName, setCompanyName] = useState("");
+  const [gstin, setGstin] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -25,12 +28,40 @@ function LoginContent() {
 
     try {
       if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data: authData, error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
         if (error) throw error;
+
+        if (authData?.user) {
+          // Fetch B2B details from customers table
+          const { data: custProfile } = await supabase
+            .from("customers")
+            .select("*")
+            .eq("id", authData.user.id)
+            .single();
+            
+          if (custProfile && custProfile.is_corporate) {
+            localStorage.setItem("sc_b2b_fallback", JSON.stringify({
+              userId: authData.user.id,
+              is_corporate: true,
+              company_name: custProfile.company_name,
+              gstin: custProfile.gstin,
+              b2b_discount_pct: custProfile.b2b_discount_pct || 10.0
+            }));
+          } else {
+            localStorage.removeItem("sc_b2b_fallback");
+          }
+        }
       } else {
+        if (isCorporate) {
+          const gstinRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+          if (!gstinRegex.test(gstin.toUpperCase())) {
+            throw new Error("Invalid GSTIN format. Expected 15 characters (e.g., 36AOJPB9456L1ZG)");
+          }
+        }
+
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -45,11 +76,42 @@ function LoginContent() {
 
         if (data.user) {
           // Add to customers table
+          const profileData: any = { 
+            id: data.user.id, 
+            full_name: name,
+            phone: phone,
+            email: email
+          };
+          if (isCorporate) {
+            profileData.is_corporate = true;
+            profileData.company_name = companyName;
+            profileData.gstin = gstin.toUpperCase();
+            profileData.b2b_discount_pct = 10.0;
+          }
+
           const { error: profileError } = await supabase
             .from("customers")
-            .upsert([{ id: data.user.id, full_name: name }]);
+            .upsert([profileData]);
+
           if (profileError) {
-            console.log("Profile notice:", profileError.message);
+            console.warn("Database sync notice (B2B columns may not exist yet):", profileError.message);
+            if (isCorporate) {
+              localStorage.setItem("sc_b2b_fallback", JSON.stringify({
+                userId: data.user.id,
+                is_corporate: true,
+                company_name: companyName,
+                gstin: gstin.toUpperCase(),
+                b2b_discount_pct: 10.0
+              }));
+            }
+          } else if (isCorporate) {
+            localStorage.setItem("sc_b2b_fallback", JSON.stringify({
+              userId: data.user.id,
+              is_corporate: true,
+              company_name: companyName,
+              gstin: gstin.toUpperCase(),
+              b2b_discount_pct: 10.0
+            }));
           }
         }
       }
@@ -123,6 +185,43 @@ function LoginContent() {
                   required
                 />
               </div>
+              <div className="flex items-center gap-3 p-3 border border-white/5 bg-white/5 rounded-sm">
+                <input
+                  type="checkbox"
+                  id="isCorporate"
+                  checked={isCorporate}
+                  onChange={(e) => setIsCorporate(e.target.checked)}
+                  className="w-4 h-4 accent-[var(--color-gold)] cursor-pointer"
+                />
+                <label htmlFor="isCorporate" className="text-xs text-gray-300 font-bold uppercase tracking-wider cursor-pointer">
+                  Register as Corporate (B2B)
+                </label>
+              </div>
+
+              {isCorporate && (
+                <>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      placeholder="Company Name"
+                      className="w-full bg-[#121212] border border-white/10 rounded-sm py-4 px-4 text-white placeholder-gray-600 focus:border-[var(--color-gold)] outline-none transition-all font-source-sans text-sm"
+                      value={companyName}
+                      onChange={(e) => setCompanyName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      placeholder="GSTIN (e.g., 36AOJPB9456L1ZG)"
+                      className="w-full bg-[#121212] border border-white/10 rounded-sm py-4 px-4 text-white placeholder-gray-600 focus:border-[var(--color-gold)] outline-none transition-all font-source-sans text-sm uppercase"
+                      value={gstin}
+                      onChange={(e) => setGstin(e.target.value)}
+                      required
+                    />
+                  </div>
+                </>
+              )}
             </>
           )}
           <div className="relative">
@@ -188,12 +287,15 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-[#121212]">
-        <div className="text-[var(--color-gold)]">Loading...</div>
-      </div>
-    }>
-      <LoginContent />
-    </Suspense>
+    <div>
+      <Suspense fallback={
+        <div className="min-h-screen flex items-center justify-center bg-[#121212]">
+          <div className="text-[var(--color-gold)]">Loading...</div>
+        </div>
+      }>
+        <LoginContent />
+      </Suspense>
+    </div>
   );
 }
+

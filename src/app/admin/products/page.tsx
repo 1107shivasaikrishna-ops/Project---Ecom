@@ -24,10 +24,6 @@ export default function ProductsPage() {
   const [formData, setFormData] = useState<any>({});
   const supabase = createClient();
 
-  useEffect(() => {
-    fetchProducts();
-  }, []);
-
   const fetchProducts = async () => {
     setIsLoading(true);
     const { data, error } = await supabase
@@ -42,6 +38,10 @@ export default function ProductsPage() {
     }
     setIsLoading(false);
   };
+
+  useEffect(() => {
+    fetchProducts();
+  }, []);
 
   const filteredProducts = products.filter(p => {
     const matchesSearch = p.name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -226,7 +226,7 @@ export default function ProductsPage() {
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-gray-500 dark:text-[#A1A1AA]">
                     <Package className="w-12 h-12 mx-auto mb-3 opacity-20" />
-                    <p>No products found matching "{searchTerm}"</p>
+                    <p>No products found matching &quot;{searchTerm}&quot;</p>
                   </td>
                 </tr>
               )}

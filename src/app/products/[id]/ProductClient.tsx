@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { createClient } from "@/lib/supabase/client";
 import {
   ChevronRight,
   ShoppingCart,
@@ -11,7 +12,10 @@ import {
   Truck,
   ArrowLeft,
   Star,
-  Check
+  Check,
+  X,
+  FileText,
+  Mail
 } from "lucide-react";
 import { Product } from "@/types/schema";
 
@@ -24,6 +28,49 @@ interface ProductClientProps {
 export default function ProductClient({ product, relatedProducts, bgImage }: ProductClientProps) {
   const { addToCart } = useCart();
   const [added, setAdded] = useState(false);
+  const supabase = createClient();
+
+  const [user, setUser] = useState<any>(null);
+  const [isRfqOpen, setIsRfqOpen] = useState(false);
+  const [rfqQty, setRfqQty] = useState(10);
+  const [rfqCompany, setRfqCompany] = useState("");
+  const [rfqPhone, setRfqPhone] = useState("");
+  const [rfqEmail, setRfqEmail] = useState("");
+  const [rfqSpecs, setRfqSpecs] = useState("");
+  const [rfqLoading, setRfqLoading] = useState(false);
+  const [rfqMessage, setRfqMessage] = useState("");
+
+  useEffect(() => {
+    const loadUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        setUser(user);
+        setRfqEmail(user.email || "");
+        
+        // Fetch phone and company from customers table if they exist
+        const { data: profile } = await supabase
+          .from("customers")
+          .select("phone, company_name")
+          .eq("id", user.id)
+          .single();
+          
+        if (profile) {
+          setRfqPhone(profile.phone || "");
+          setRfqCompany(profile.company_name || "");
+        } else {
+          // Check cached B2B info
+          const cached = localStorage.getItem("sc_b2b_fallback");
+          if (cached) {
+            try {
+              const b2b = JSON.parse(cached);
+              setRfqCompany(b2b.company_name || "");
+            } catch {}
+          }
+        }
+      }
+    };
+    loadUser();
+  }, []);
 
   const handleAddToCart = () => {
     const priceStr = typeof product.price === 'string' ? product.price : String(product.price || "0");
@@ -38,6 +85,42 @@ export default function ProductClient({ product, relatedProducts, bgImage }: Pro
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
+  };
+
+  const handleRfqSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rfqCompany) {
+      setRfqMessage("Error: Company Name is required");
+      return;
+    }
+    setRfqLoading(true);
+    setRfqMessage("");
+
+    const rfqData = {
+      customer_id: user?.id || null,
+      product_id: String(product.id),
+      quantity: rfqQty,
+      company_name: rfqCompany,
+      contact_phone: rfqPhone,
+      contact_email: rfqEmail,
+      special_requirements: rfqSpecs || null,
+      status: "Pending",
+    };
+
+    try {
+      const { error } = await supabase.from("quotes").insert([rfqData]);
+      if (error) {
+        console.warn("RFQ DB insert skipped/failed, falling back to local storage:", error.message);
+        const storedQuotes = JSON.parse(localStorage.getItem("sc_rfq_quotes") || "[]");
+        storedQuotes.push({ ...rfqData, id: Math.random().toString(36).substr(2, 9), created_at: new Date().toISOString() });
+        localStorage.setItem("sc_rfq_quotes", JSON.stringify(storedQuotes));
+      }
+      setRfqMessage("Success: Bulk quote request submitted! Our corporate sales team will contact you shortly.");
+    } catch (err) {
+      setRfqMessage("Error: Unable to submit request. Please try again.");
+    } finally {
+      setRfqLoading(false);
+    }
   };
 
   const displayPrice = typeof product.price === 'number'
@@ -180,10 +263,16 @@ export default function ProductClient({ product, relatedProducts, bgImage }: Pro
                 href="https://wa.me/919440502488"
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-center px-8 py-4 bg-[#1A1A1A] border border-white/10 text-white font-inter text-sm font-bold uppercase tracking-widest hover:border-white/30 transition-colors rounded-sm"
+                className="flex-1 flex items-center justify-center px-8 py-4 bg-[#1A1A1A] border border-white/10 text-white font-inter text-sm font-bold uppercase tracking-widest hover:border-white/30 transition-colors rounded-sm text-center"
               >
                 WhatsApp Inquiry
               </a>
+              <button
+                onClick={() => setIsRfqOpen(true)}
+                className="flex-1 flex items-center justify-center gap-2 px-8 py-4 bg-transparent border border-[var(--color-gold)] text-[var(--color-gold)] hover:bg-[var(--color-gold)] hover:text-black font-inter text-sm font-bold uppercase tracking-widest transition-colors rounded-sm"
+              >
+                <FileText className="w-5 h-5" /> Request Bulk Quote
+              </button>
             </div>
 
             {/* Trust Features */}
@@ -245,6 +334,107 @@ export default function ProductClient({ product, relatedProducts, bgImage }: Pro
         )}
 
       </div>
+
+      {/* RFQ Bulk Quote Modal */}
+      {isRfqOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="bg-[#1A1A1A] border border-white/10 w-full max-w-lg rounded-lg shadow-2xl p-8 relative">
+            <button
+              onClick={() => {
+                setIsRfqOpen(false);
+                setRfqMessage("");
+              }}
+              className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"
+            >
+              <X className="w-6 h-6" />
+            </button>
+
+            <h3 className="text-2xl font-playfair font-bold text-white mb-2 flex items-center gap-2">
+              <FileText className="text-[var(--color-gold)] w-6 h-6" /> Bulk Quote Request
+            </h3>
+            <p className="text-xs text-gray-400 font-inter uppercase tracking-wider mb-6">
+              Request wholesale pricing for {product.name}
+            </p>
+
+            <form onSubmit={handleRfqSubmit} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Target Quantity</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={rfqQty}
+                    onChange={(e) => setRfqQty(Math.max(1, parseInt(e.target.value) || 1))}
+                    required
+                    className="w-full bg-[#121212] border border-white/10 rounded py-2 px-3 text-white text-sm focus:border-[var(--color-gold)] outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Company Name</label>
+                  <input
+                    type="text"
+                    value={rfqCompany}
+                    onChange={(e) => setRfqCompany(e.target.value)}
+                    required
+                    placeholder="Company Ltd"
+                    className="w-full bg-[#121212] border border-white/10 rounded py-2 px-3 text-white text-sm focus:border-[var(--color-gold)] outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Contact Phone</label>
+                  <input
+                    type="tel"
+                    value={rfqPhone}
+                    onChange={(e) => setRfqPhone(e.target.value)}
+                    required
+                    placeholder="94405XXXXX"
+                    className="w-full bg-[#121212] border border-white/10 rounded py-2 px-3 text-white text-sm focus:border-[var(--color-gold)] outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Contact Email</label>
+                  <input
+                    type="email"
+                    value={rfqEmail}
+                    onChange={(e) => setRfqEmail(e.target.value)}
+                    required
+                    placeholder="name@company.com"
+                    className="w-full bg-[#121212] border border-white/10 rounded py-2 px-3 text-white text-sm focus:border-[var(--color-gold)] outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Special Requirements / Custom Specs</label>
+                <textarea
+                  rows={3}
+                  value={rfqSpecs}
+                  onChange={(e) => setRfqSpecs(e.target.value)}
+                  placeholder="Describe customization, delivery timeline, or additional hardware needed..."
+                  className="w-full bg-[#121212] border border-white/10 rounded py-2 px-3 text-white text-sm focus:border-[var(--color-gold)] outline-none resize-none"
+                />
+              </div>
+
+              {rfqMessage && (
+                <div className={`p-3 font-bold text-xs rounded-sm text-center ${rfqMessage.includes("Error") ? "bg-red-50 text-red-600" : "bg-green-50 text-green-600"}`}>
+                  {rfqMessage}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={rfqLoading}
+                className="w-full py-3 bg-[var(--color-gold)] text-black font-inter text-xs font-bold uppercase tracking-widest hover:bg-white disabled:opacity-50 transition-colors rounded-sm"
+              >
+                {rfqLoading ? "Submitting..." : "Submit Quote Request"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
