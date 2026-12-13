@@ -1,15 +1,26 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { motion } from "framer-motion";
 
+interface TopPage {
+  path: string;
+  views: number;
+}
+
+interface ExitPage {
+  path: string;
+  exits: number;
+}
+
 export default function BehaviorAnalytics() {
   const supabase = createClient();
   const [loading, setLoading] = useState(true);
   
-  const [topPages, setTopPages] = useState<any[]>([]);
-  const [exitPages, setExitPages] = useState<any[]>([]);
+  const [topPages, setTopPages] = useState<TopPage[]>([]);
+  const [exitPages, setExitPages] = useState<ExitPage[]>([]);
 
   useEffect(() => {
     async function fetchData() {
@@ -22,8 +33,8 @@ export default function BehaviorAnalytics() {
           .limit(5000);
 
         if (pageviews) {
-          const map: any = {};
-          const exitMap: any = {};
+          const map: Record<string, number> = {};
+          const exitMap: Record<string, number> = {};
 
           pageviews.forEach(pv => {
             const path = new URL(pv.url, "http://localhost").pathname;
