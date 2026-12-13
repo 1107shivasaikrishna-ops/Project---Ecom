@@ -1,6 +1,15 @@
 import { v4 as uuidv4 } from "uuid";
+import type { z } from "zod";
 import { getConsentState } from "@/components/layout/CookieBanner";
-import type { AnalyticsPayload } from "./schema";
+import type { IngestionPayloadSchema } from "./schema";
+
+// Input type: what the browser sends BEFORE the server fills in defaults
+type AnalyticsPayload = z.input<typeof IngestionPayloadSchema>;
+
+type PageviewItem = NonNullable<AnalyticsPayload["pageviews"]>[number];
+type EventItem = NonNullable<AnalyticsPayload["events"]>[number];
+type PerformanceItem = NonNullable<AnalyticsPayload["performance"]>[number];
+type ErrorItem = NonNullable<AnalyticsPayload["errors"]>[number];
 
 const DB_NAME = "SC_Analytics_DB";
 const STORE_NAME = "pending_events";
@@ -64,10 +73,10 @@ export class AnalyticsTracker {
   private sessionId: string | null = null;
   private endpoint = "/api/analytics/ingest";
   
-  private pageviewQueue: any[] = [];
-  private eventQueue: any[] = [];
-  private performanceQueue: any[] = [];
-  private errorQueue: any[] = [];
+  private pageviewQueue: PageviewItem[] = [];
+  private eventQueue: EventItem[] = [];
+  private performanceQueue: PerformanceItem[] = [];
+  private errorQueue: ErrorItem[] = [];
   
   private flushTimeout: NodeJS.Timeout | null = null;
   private isInitialized = false;
@@ -260,7 +269,7 @@ export class AnalyticsTracker {
     this.scheduleFlush();
   }
 
-  public trackEvent(eventName: string, eventProps?: any) {
+  public trackEvent(eventName: string, eventProps?: EventItem["event_props"]) {
     if (!getConsentState()) return;
     this.eventQueue.push({ 
       event_name: eventName, 

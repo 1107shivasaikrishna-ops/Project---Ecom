@@ -40,7 +40,7 @@ export default function AnalyticsContainer() {
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => setActiveTab(tab.id)}
                 className={`relative px-4 py-2 text-sm font-semibold rounded-md flex items-center gap-2 transition-colors whitespace-nowrap ${
                   isActive
                     ? "text-blue-600 dark:text-blue-400"
